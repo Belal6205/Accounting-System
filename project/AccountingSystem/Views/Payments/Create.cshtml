@@ -1,0 +1,122 @@
+@model AccountingSystem.Models.PaymentRecord
+@{
+    var L = ViewBag.Lang;
+    var dir = Context.Request.Cookies["direction"] ?? "rtl";
+    var customers = ViewBag.Customers as List<AccountingSystem.Models.Customer>;
+    var suppliers = ViewBag.Suppliers as List<AccountingSystem.Models.Supplier>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-cash-coin text-primary"></i> @L.T("AddPayment")</h2>
+    <a href="/Payments/Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-return-left"></i> @L.T("Back")</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" action="/Payments/Create">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-danger">@L.T("Type") *</label>
+                            <select name="Type" id="paymentType" class="form-select" required onchange="togglePartySelect()">
+                                <option value="CustomerPayment">@L.T("CustomerPayment")</option>
+                                <option value="SupplierPayment">@L.T("SupplierPayment")</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6" id="customerDiv">
+                            <label class="form-label text-danger">@L.T("Customer") *</label>
+                            <select name="CustomerId" id="customerId" class="form-select">
+                                <option value="">-- @L.T("SelectCustomer") --</option>
+                                @if (customers != null)
+                                {
+                                    foreach (var c in customers)
+                                    {
+                                        <option value="@c.Id">@c.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6" id="supplierDiv" style="display:none;">
+                            <label class="form-label text-danger">@L.T("Supplier") *</label>
+                            <select name="SupplierId" id="supplierId" class="form-select">
+                                <option value="">-- @L.T("SelectSupplier") --</option>
+                                @if (suppliers != null)
+                                {
+                                    foreach (var s in suppliers)
+                                    {
+                                        <option value="@s.Id">@s.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-danger">@L.T("Amount") *</label>
+                            <input type="number" step="0.01" name="Amount" class="form-control" required min="0.01" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-danger">@L.T("Date") *</label>
+                            <input type="datetime-local" name="Date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-danger">@L.T("PaymentMethod") *</label>
+                            <select name="PaymentMethod" class="form-select" required>
+                                <option value="Cash">@L.T("Cash")</option>
+                                <option value="Bank">@L.T("Bank")</option>
+                                <option value="Check">@L.T("Check")</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("Reference")</label>
+                            <input type="text" name="Reference" class="form-control" placeholder="@L.T("CheckNumber") / @L.T("SerialNumber")" />
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">@L.T("Notes")</label>
+                            <input type="text" name="Notes" class="form-control" />
+                        </div>
+
+                        <div class="col-md-12 mt-4 text-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> @L.T("Save")</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePartySelect() {
+            var type = document.getElementById("paymentType").value;
+            var cDiv = document.getElementById("customerDiv");
+            var sDiv = document.getElementById("supplierDiv");
+            var cId = document.getElementById("customerId");
+            var sId = document.getElementById("supplierId");
+
+            if (type === "CustomerPayment") {
+                cDiv.style.display = "block";
+                sDiv.style.display = "none";
+                cId.setAttribute("required", "required");
+                sId.removeAttribute("required");
+                sId.value = "";
+            } else {
+                cDiv.style.display = "none";
+                sDiv.style.display = "block";
+                sId.setAttribute("required", "required");
+                cId.removeAttribute("required");
+                cId.value = "";
+            }
+        }
+        
+        // Initialize on load
+        togglePartySelect();
+    </script>
+}

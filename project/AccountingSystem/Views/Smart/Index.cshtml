@@ -1,0 +1,53 @@
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("SmartFeatures")</h4>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header"><i class="bi bi-robot"></i> @L.T("StockPrediction")</div>
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>@L.T("Product")</th><th>@L.T("CurrentStock")</th><th>@L.T("MonthlyAvgSales")</th><th>@L.T("DaysUntilStockout")</th><th>@L.T("Status")</th></tr></thead>
+            <tbody>
+                @foreach (var pa in ViewBag.ProductAnalytics)
+                {
+                    <tr>
+                        <td>@(L.IsArabic() ? pa.Product.NameAr : pa.Product.Name)</td>
+                        <td>@pa.Product.CurrentStock</td>
+                        <td>@pa.MonthlyAvgSold.ToString("N1")</td>
+                        <td>
+                            @if (pa.DaysUntilStockout >= 999) { <span class="text-muted">@L.T("Sufficient")</span>; }
+                            else { <span class="@(pa.DaysUntilStockout < 30 ? "text-danger" : "text-warning")">@pa.DaysUntilStockout @L.T("Days")</span>; }
+                        </td>
+                        <td>
+                            @if (pa.DaysUntilStockout < 7) { <span class="badge bg-danger">@L.T("Critical")</span>; }
+                            else if (pa.DaysUntilStockout < 30) { <span class="badge bg-warning">@L.T("Warning")</span>; }
+                            else { <span class="badge bg-success">@L.T("OK")</span>; }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-cart-plus"></i> @L.T("PurchaseSuggest")</div>
+            <div class="card-body">
+                <p>@L.T("SuggestedPurchaseMessage")</p>
+                <a href="/Smart/SuggestPurchase" class="btn btn-primary"><i class="bi bi-cart-plus"></i> @L.T("View")</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-people"></i> @L.T("CustomerAnalysis")</div>
+            <div class="card-body">
+                <p>@L.T("CustomerAnalysisMessage")</p>
+                <a href="/Smart/CustomerAnalysis" class="btn btn-primary"><i class="bi bi-graph-up-arrow"></i> @L.T("View")</a>
+            </div>
+        </div>
+    </div>
+</div>

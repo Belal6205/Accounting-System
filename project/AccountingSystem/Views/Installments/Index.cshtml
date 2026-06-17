@@ -1,0 +1,69 @@
+@model List<AccountingSystem.Models.Installment>
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("Installments")</h4>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>@L.T("Invoice")</th><th>@L.T("Customer")</th><th>@L.T("Total")</th><th>@L.T("DownPayment")</th><th>@L.T("InstallmentAmount")</th><th>@L.T("Status")</th><th>@L.T("Actions")</th></tr></thead>
+            <tbody>
+                @foreach (var inst in Model)
+                {
+                    <tr>
+                        <td>@inst.Sale?.InvoiceNumber</td>
+                        <td>@(inst.Sale?.Customer?.Name ?? "-")</td>
+                        <td>@inst.TotalAmount.ToString("N2")</td>
+                        <td>@inst.DownPayment.ToString("N2")</td>
+                        <td>@inst.InstallmentAmount.ToString("N2") x @inst.NumberOfInstallments</td>
+                        <td><span class="badge @(inst.Status=="Active"?"bg-warning":inst.Status=="Completed"?"bg-success":"bg-danger")">@L.T(inst.Status)</span></td>
+                        <td><button class="btn btn-sm btn-outline-info" onclick="showPayments(@inst.Id)"><i class="bi bi-list"></i> @L.T("View")</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@foreach (var inst in Model)
+{
+    <div class="modal fade" id="paymentsModal_@inst.Id" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5>@L.T("Installments") - @inst.Sale?.InvoiceNumber</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <table class="table table-sm">
+                        <thead><tr><th>#</th><th>@L.T("DueDate")</th><th>@L.T("Amount")</th><th>@L.T("Paid")</th><th>@L.T("Status")</th><th></th></tr></thead>
+                        <tbody>
+                            @{ int i = 1; }
+                            @foreach (var p in inst.Payments!)
+                            {
+                                <tr>
+                                    <td>@(i++)</td>
+                                    <td>@p.DueDate.ToString("yyyy-MM-dd")</td>
+                                    <td>@p.Amount.ToString("N2")</td>
+                                    <td>@(p.PaidAmount?.ToString("N2") ?? "-")</td>
+                                    <td><span class="badge @(p.Status=="Paid"?"bg-success":"bg-warning")">@L.T(p.Status)</span></td>
+                                    <td>
+                                        @if (p.Status != "Paid")
+                                        {
+                                            <form method="post" action="/Installments/Pay" style="display:inline">
+                                                <input type="hidden" name="paymentId" value="@p.Id" />
+                                                <input type="hidden" name="amount" value="@p.Amount" />
+                                                <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i></button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+function showPayments(id) { new bootstrap.Modal(document.getElementById('paymentsModal_' + id)).show(); }
+</script>

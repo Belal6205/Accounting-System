@@ -1,0 +1,76 @@
+@model List<AccountingSystem.Models.Currency>
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("Currencies")</h4>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> @L.T("Add")</button>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>@L.T("Code")</th><th>@L.T("Name")</th><th>@L.T("Symbol")</th><th>@L.T("ExchangeRate")</th><th>@L.T("Default")</th><th>@L.T("Actions")</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td><strong>@c.Code</strong></td>
+                        <td>@(L.IsArabic() ? c.NameAr : c.Name)</td>
+                        <td>@c.Symbol</td>
+                        <td>@c.ExchangeRate</td>
+                        <td>@if(c.IsDefault){<span class="badge bg-success">@L.T("Yes")</span>}</td>
+                        <td class="table-actions">
+                            <button class="btn btn-sm btn-outline-primary" onclick="editCurrency(@c.Id,'@c.Code','@c.Name','@c.NameAr','@c.Symbol',@c.ExchangeRate,@c.IsDefault.ToString().ToLower())"><i class="bi bi-pencil"></i></button>
+                            <form method="post" action="/Currencies/Delete/@c.Id" style="display:inline" onsubmit="return confirm('@L.T("AreYouSure")')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="/Currencies/Create">
+        <div class="modal-header"><h5 class="modal-title">@L.T("Add")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">@L.T("Code")</label><input name="Code" class="form-control" required /></div>
+                <div class="col-md-6"><label class="form-label">@L.T("Symbol")</label><input name="Symbol" class="form-control" required /></div>
+                <div class="col-md-6"><label class="form-label">@L.T("Name") (EN)</label><input name="Name" class="form-control" required /></div>
+                <div class="col-md-6"><label class="form-label">@L.T("Name") (AR)</label><input name="NameAr" class="form-control" /></div>
+                <div class="col-md-6"><label class="form-label">@L.T("ExchangeRate")</label><input name="ExchangeRate" type="number" step="0.0001" class="form-control" value="1" /></div>
+                <div class="col-md-6"><div class="form-check mt-4"><input name="IsDefault" value="true" type="checkbox" class="form-check-input" id="addDefault" /><label class="form-check-label" for="addDefault">@L.T("IsDefault")</label></div></div>
+            </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Save")</button></div>
+    </form>
+</div></div></div>
+
+<div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="/Currencies/Edit">
+        <div class="modal-header"><h5 class="modal-title">@L.T("Edit")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <input type="hidden" name="Id" id="editId" />
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">@L.T("Code")</label><input name="Code" id="editCode" class="form-control" required /></div>
+                <div class="col-md-6"><label class="form-label">@L.T("Symbol")</label><input name="Symbol" id="editSymbol" class="form-control" required /></div>
+                <div class="col-md-6"><label class="form-label">@L.T("Name") (EN)</label><input name="Name" id="editName" class="form-control" required /></div>
+                <div class="col-md-6"><label class="form-label">@L.T("Name") (AR)</label><input name="NameAr" id="editNameAr" class="form-control" /></div>
+                <div class="col-md-6"><label class="form-label">@L.T("ExchangeRate")</label><input name="ExchangeRate" id="editRate" type="number" step="0.0001" class="form-control" /></div>
+                <div class="col-md-6"><div class="form-check mt-4"><input name="IsDefault" value="true" type="checkbox" class="form-check-input" id="editDefault" /><label class="form-check-label" for="editDefault">@L.T("IsDefault")</label></div></div>
+            </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Save")</button></div>
+    </form>
+</div></div></div>
+
+<script>
+function editCurrency(id, code, name, nameAr, symbol, rate, isDefault) {
+    document.getElementById('editId').value = id; document.getElementById('editCode').value = code;
+    document.getElementById('editName').value = name; document.getElementById('editNameAr').value = nameAr;
+    document.getElementById('editSymbol').value = symbol; document.getElementById('editRate').value = rate;
+    document.getElementById('editDefault').checked = isDefault;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>

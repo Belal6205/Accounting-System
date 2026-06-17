@@ -1,0 +1,20 @@
+{
+  "name": "accounting-system",
+  "version": "1.0.0",
+  "description": "Accounting and inventory management system with multi-language, role-based access, dark mode, etc.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.0",
+    "better-sqlite3": "^8.5.1",
+    "dotenv": "^16.3.1"
+  }
+}

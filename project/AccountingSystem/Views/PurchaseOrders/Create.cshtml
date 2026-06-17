@@ -1,0 +1,58 @@
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("CreateInvoice") - @L.T("PurchaseOrders")</h4>
+    <a href="/PurchaseOrders" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> @L.T("Cancel")</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post" id="poForm">
+            <div class="row g-3 mb-3">
+                <div class="col-md-4"><label class="form-label">@L.T("Invoice") #</label><input name="OrderNumber" class="form-control" value="@ViewBag.NextOrder" readonly /></div>
+                <div class="col-md-4"><label class="form-label">@L.T("Supplier")</label>
+                    <select name="SupplierId" class="form-select">
+                        <option value="">-</option>
+                        @foreach (var s in ViewBag.Suppliers) { <option value="@s.Id">@s.Name</option> }
+                    </select>
+                </div>
+                <div class="col-md-4"><label class="form-label">@L.T("ExpectedDelivery")</label><input name="ExpectedDelivery" class="form-control" type="date" /></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">@L.T("Products")</label>
+                <div class="input-group">
+                    <select class="form-select" id="productSelect">
+                        <option value="">-- @L.T("Select") --</option>
+                        @foreach (var p in ViewBag.Products) { <option value="@p.Id" data-name="@p.Name" data-namear="@p.NameAr" data-price="@p.CostPrice">@p.Name - @p.NameAr</option> }
+                    </select>
+                    <button type="button" class="btn btn-outline-primary" onclick="addSelectedProduct()"><i class="bi bi-plus-lg"></i></button>
+                </div>
+            </div>
+            <div class="table-container mb-3">
+                <table class="table table-bordered" id="itemsTable">
+                    <thead><tr><th>@L.T("Product")</th><th>@L.T("Price")</th><th>@L.T("Quantity")</th><th>@L.T("Total")</th><th></th></tr></thead>
+                    <tbody id="itemsBody"></tbody>
+                    <tfoot><tr><td colspan="3" class="text-start"><strong>@L.T("Total"):</strong><input type="hidden" id="totalInput" name="Total" value="0" /></td><td><strong id="displayTotal">0.00</strong></td><td></td></tr></tfoot>
+                </table>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4"><label class="form-label">@L.T("Discount")</label><input name="Discount" class="form-control" type="number" step="0.01" id="discount" value="0" oninput="calcTotals()" /></div>
+                <div class="col-md-4"><label class="form-label">@L.T("Tax")</label><input name="Tax" class="form-control" type="number" step="0.01" id="tax" value="0" oninput="calcTotals()" /></div>
+                <div class="col-md-4"><label class="form-label"><strong>@L.T("GrandTotal")</strong></label><input name="GrandTotal" class="form-control" id="grandTotal" readonly style="font-weight:bold;font-size:18px;" /></div>
+            </div>
+            <div class="mb-3"><label class="form-label">@L.T("Notes")</label><textarea name="Notes" class="form-control" rows="3"></textarea></div>
+            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-lg"></i> @L.T("Save")</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+<script>
+var isAr = @(L.IsArabic()?"true":"false");
+var items = []; var itemIndex = 0;
+function addSelectedProduct() { var sel=document.getElementById('productSelect');if(!sel.value)return;addItem({id:sel.value});sel.selectedIndex=0;}
+function addItem(product) { var p = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Products)); var found=p.find(x=>x.Id==product.id);if(!found)return;var existing=items.findIndex(i=>i.productId==product.id);if(existing>=0){items[existing].qty+=1;items[existing].total=items[existing].qty*items[existing].price;}else{items.push({index:itemIndex++,productId:found.Id,name:found.Name,nameAr:found.NameAr,price:found.CostPrice,qty:1,total:found.CostPrice});}renderItems();}
+function removeItem(i){items=items.filter(x=>x.index!=i);renderItems();}
+function updateItem(idx,field,val){var item=items.find(i=>i.index==idx);if(!item)return;if(field=='qty')item.qty=parseFloat(val)||0;if(field=='price')item.price=parseFloat(val)||0;item.total=item.qty*item.price;renderItems();}
+function renderItems(){var tbody=document.getElementById('itemsBody');var total=0;var html='';items.forEach(function(item){total+=item.total;var nm=isAr?item.nameAr:item.name;html+='<tr><td>'+nm+'</td><td><input type="number" step="0.01" class="form-control form-control-sm" value="'+item.price+'" onchange="updateItem('+item.index+',\'price\',this.value)" /></td><td><input type="number" step="0.01" class="form-control form-control-sm" value="'+item.qty+'" onchange="updateItem('+item.index+',\'qty\',this.value)" /></td><td>'+item.total.toFixed(2)+'</td><td><button type="button" class="btn btn-sm btn-danger" onclick="removeItem('+item.index+')"><i class="bi bi-x"></i></button></td></tr><input type="hidden" name="productIds" value="'+item.productId+'" /><input type="hidden" name="quantities" value="'+item.qty+'" /><input type="hidden" name="prices" value="'+item.price+'" />';});tbody.innerHTML=html;document.getElementById('displayTotal').textContent=total.toFixed(2);document.getElementById('totalInput').value=total;calcTotals();}
+function calcTotals(){var total=parseFloat(document.getElementById('totalInput').value)||0;var disc=parseFloat(document.getElementById('discount').value)||0;var tax=parseFloat(document.getElementById('tax').value)||0;document.getElementById('grandTotal').value=(total-disc+tax).toFixed(2);}
+document.getElementById('poForm').addEventListener('submit',function(e){if(items.length==0){e.preventDefault();alert('Add at least one item');}});
+</script>
+}

@@ -1,0 +1,98 @@
+@model List<AccountingSystem.Models.Expense>
+@{
+    var L = ViewBag.Lang;
+    var dir = Context.Request.Cookies["direction"] ?? "rtl";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-wallet2 text-primary"></i> @L.T("Expenses")</h2>
+    <a href="/Expenses/Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L.T("AddExpense")</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="/Expenses/Index" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">@L.T("From")</label>
+                <input type="date" name="startDate" class="form-control" value="@ViewBag.StartDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@L.T("To")</label>
+                <input type="date" name="endDate" class="form-control" value="@ViewBag.EndDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@L.T("ExpenseCategory")</label>
+                <select name="category" class="form-select">
+                    <option value="">@L.T("All")</option>
+                    <option value="Rent" selected="@(ViewBag.Category == "Rent")">@L.T("Rent")</option>
+                    <option value="Salary" selected="@(ViewBag.Category == "Salary")">@L.T("Salary")</option>
+                    <option value="Utilities" selected="@(ViewBag.Category == "Utilities")">@L.T("Utilities")</option>
+                    <option value="General" selected="@(ViewBag.Category == "General")">@L.T("General")</option>
+                    <option value="Transport" selected="@(ViewBag.Category == "Transport")">@L.T("Transport")</option>
+                    <option value="Maintenance" selected="@(ViewBag.Category == "Maintenance")">@L.T("Maintenance")</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-secondary w-100"><i class="bi bi-funnel"></i> @L.T("Filter")</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="alert alert-info">
+    <h5 class="mb-0">@L.T("TotalExpenses"): <strong>@string.Format("{0:N2}", ViewBag.TotalAmount)</strong></h5>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>@L.T("Date")</th>
+                        <th>@L.T("ExpenseCategory")</th>
+                        <th>@L.T("Description")</th>
+                        <th>@L.T("Amount")</th>
+                        <th>@L.T("Attachment")</th>
+                        <th>@L.T("User")</th>
+                        <th>@L.T("Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td><span class="badge bg-secondary">@L.T(item.Category)</span></td>
+                                <td>@item.Description</td>
+                                <td class="text-danger fw-bold">@string.Format("{0:N2}", item.Amount)</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.AttachmentPath))
+                                    {
+                                        <a href="@item.AttachmentPath" target="_blank" class="btn btn-sm btn-outline-info"><i class="bi bi-paperclip"></i> @L.T("View")</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>@(item.User?.Name ?? "-")</td>
+                                <td>
+                                    <form method="post" action="/Expenses/Delete/@item.Id" onsubmit="return confirm('@L.T("AreYouSure")');" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="7" class="text-center text-muted py-4">@L.T("NoRecords")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,125 @@
+@{
+    var L = ViewBag.Lang;
+}
+<div class="page-header">
+    <h4>@L.T("Reports")</h4>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <a href="/Reports/ExportExcel?type=sales" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <i class="bi bi-cart3" style="font-size: 36px; color: var(--accent);"></i>
+                <h6 class="mt-2">@L.T("Sales") @L.T("Export")</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="/Reports/ExportExcel?type=products" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <i class="bi bi-box" style="font-size: 36px; color: var(--success);"></i>
+                <h6 class="mt-2">@L.T("Products") @L.T("Export")</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="/Reports/ExportExcel?type=customers" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <i class="bi bi-people" style="font-size: 36px; color: var(--warning);"></i>
+                <h6 class="mt-2">@L.T("Customers") @L.T("Export")</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="/Reports/ExportExcel?type=suppliers" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <i class="bi bi-truck" style="font-size: 36px; color: var(--danger);"></i>
+                <h6 class="mt-2">@L.T("Suppliers") @L.T("Export")</h6>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <a href="/Reports/CustomerDebts" class="text-decoration-none">
+            <div class="card text-center p-4" style="border-top: 4px solid var(--warning);">
+                <i class="bi bi-people" style="font-size: 36px; color: var(--warning);"></i>
+                <h5 class="mt-2">@L.T("CustomerDebts")</h5>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="/Reports/SupplierPayables" class="text-decoration-none">
+            <div class="card text-center p-4" style="border-top: 4px solid var(--danger);">
+                <i class="bi bi-truck" style="font-size: 36px; color: var(--danger);"></i>
+                <h5 class="mt-2">@L.T("SupplierPayables")</h5>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="/Reports/TreasuryCashFlow" class="text-decoration-none">
+            <div class="card text-center p-4" style="border-top: 4px solid var(--info);">
+                <i class="bi bi-wallet2" style="font-size: 36px; color: var(--info);"></i>
+                <h5 class="mt-2">@L.T("TreasuryCashFlow")</h5>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="/Reports/BalanceSheet" class="text-decoration-none">
+            <div class="card text-center p-4" style="border-top: 4px solid var(--success);">
+                <i class="bi bi-journal-text" style="font-size: 36px; color: var(--success);"></i>
+                <h5 class="mt-2">@L.T("BalanceSheet")</h5>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="/Reports/ComprehensiveReport" class="text-decoration-none">
+            <div class="card text-center p-4" style="border-top: 4px solid var(--primary);">
+                <i class="bi bi-file-earmark-bar-graph" style="font-size: 36px; color: var(--primary);"></i>
+                <h5 class="mt-2">@L.T("ComprehensiveReport")</h5>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <span>@L.T("ProfitLoss")</span>
+                <a href="/Reports/ProfitLoss" class="btn btn-sm btn-outline-primary"><i class="bi bi-bar-chart"></i> @L.T("View")</a>
+            </div>
+            <div class="card-body">
+                <canvas id="profitChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <span>@L.T("MonthlySales")</span>
+                <a href="/Reports/ExportExcel?type=profit" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-excel"></i> @L.T("Excel")</a>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlySalesChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+fetch('/Reports/SalesChart').then(r=>r.json()).then(data=>{
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    new Chart(document.getElementById('monthlySalesChart'), {
+        type: 'line',
+        data: {
+            labels: data.map(d=>months[d.month-1]+' '+d.year),
+            datasets: [{ label: 'Sales', data: data.map(d=>d.total), borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,0.1)', fill: true }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+});
+</script>
+}

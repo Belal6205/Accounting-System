@@ -1,0 +1,58 @@
+@model List<AccountingSystem.Models.AnomalyResult>
+@{
+    var L = ViewBag.Lang;
+}
+<div class="page-header">
+    <h4><i class="bi bi-exclamation-triangle"></i> @L.T("Anomalies")</h4>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-search"></i> @L.T("AnomalyDetection")
+        <span class="badge bg-warning ms-2">@Model.Count</span>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-sm table-hover">
+            <thead>
+                <tr>
+                    <th>@L.T("Date")</th>
+                    <th>@L.T("Type")</th>
+                    <th>@L.T("Description")</th>
+                    <th>@L.T("Amount")</th>
+                    <th>@L.T("ZScore")</th>
+                    <th>@L.T("Reason")</th>
+                    <th>@L.T("SuggestedAction")</th>
+                    <th>@L.T("CreatedBy")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var a in Model)
+                    {
+                        var typeClass = a.Type.StartsWith("Expense") ? "text-danger" : "text-success";
+                        <tr>
+                            <td>@a.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="@typeClass"><strong>@a.Type</strong></td>
+                            <td>@a.Description</td>
+                            <td class="@typeClass">@a.Amount.ToString("N2")</td>
+                            <td>@a.ZScore.ToString("N2")</td>
+                            <td>@a.Reason</td>
+                            <td>@a.SuggestedAction</td>
+                            <td>@a.UserName</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="8" class="text-muted">@L.T("NoRecords")</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="alert alert-info mt-3">
+    <i class="bi bi-info-circle"></i>
+    @L.T("AnomalyExplanation")
+</div>

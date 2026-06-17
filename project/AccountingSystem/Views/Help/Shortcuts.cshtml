@@ -1,0 +1,55 @@
+@{
+    var L = ViewBag.Lang;
+    bool isAr = L.IsArabic();
+}
+<div class="modal-header border-0 pb-0">
+    <h5 class="modal-title fw-bold">
+        <i class="bi bi-keyboard me-2"></i>
+        @(isAr ? "اختصارات لوحة المفاتيح" : "Keyboard Shortcuts")
+    </h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <div class="row g-3">
+        @{
+            var shortcuts = isAr ? new[] {
+                ("Ctrl + N", "إنشاء سجل جديد (فاتورة، منتج، عميل...)"),
+                ("Ctrl + S", "حفظ النموذج الحالي"),
+                ("Ctrl + F", "فتح مربع البحث"),
+                ("Ctrl + P", "طباعة الفاتورة الحالية"),
+                ("Ctrl + E", "تصدير إلى Excel"),
+                ("Esc", "إلغاء / إغلاق النافذة المنبثقة"),
+                ("Ctrl + /", "عرض اختصارات لوحة المفاتيح"),
+                ("Alt + H", "الانتقال إلى صفحة المساعدة"),
+                ("Alt + D", "الانتقال إلى لوحة التحكم"),
+                ("Ctrl + B", "مسح الباركود"),
+            } : new[] {
+                ("Ctrl + N", "Create new record (invoice, product, customer...)"),
+                ("Ctrl + S", "Save the current form"),
+                ("Ctrl + F", "Open search box"),
+                ("Ctrl + P", "Print current invoice"),
+                ("Ctrl + E", "Export to Excel"),
+                ("Esc", "Cancel / Close popup"),
+                ("Ctrl + /", "Show keyboard shortcuts"),
+                ("Alt + H", "Go to help page"),
+                ("Alt + D", "Go to dashboard"),
+                ("Ctrl + B", "Scan barcode"),
+            };
+        }
+        @foreach (var s in shortcuts)
+        {
+            <div class="col-md-6">
+                <div class="d-flex align-items-center p-2 rounded" style="background:rgba(var(--bs-primary-rgb),0.04)">
+                    <kbd class="me-2 px-2 py-1 rounded" style="background:var(--bs-primary);color:#fff;font-size:0.8rem;white-space:nowrap;min-width:70px;text-align:center">@s.Item1</kbd>
+                    <span style="font-size:0.9rem">@s.Item2</span>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="modal-footer border-0 pt-0">
+    <small class="text-muted">
+        <i class="bi bi-info-circle me-1"></i>
+        @(isAr ? "تعمل الاختصارات في جميع شاشات النظام." : "Shortcuts work across all screens.")
+    </small>
+</div>

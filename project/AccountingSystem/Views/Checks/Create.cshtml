@@ -1,0 +1,37 @@
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("Add") @L.T("Check")</h4>
+    <a href="/Checks" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> @L.T("Cancel")</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label">@L.T("Type")</label>
+                    <select name="Type" class="form-select">
+                        <option value="Incoming">@L.T("Incoming")</option>
+                        <option value="Outgoing">@L.T("Outgoing")</option>
+                    </select>
+                </div>
+                <div class="col-md-4"><label class="form-label">@L.T("CheckNumber")</label><input name="CheckNumber" class="form-control" required /></div>
+                <div class="col-md-4"><label class="form-label">@L.T("BankName")</label><input name="BankName" class="form-control" required /></div>
+                <div class="col-md-4"><label class="form-label">@L.T("Amount")</label><input name="Amount" type="number" step="0.01" class="form-control" required /></div>
+                <div class="col-md-4"><label class="form-label">@L.T("DueDate")</label><input name="DueDate" type="date" class="form-control" required /></div>
+                <div class="col-md-4"><label class="form-label">@L.T("Customer")</label>
+                    <select name="CustomerId" class="form-select">
+                        <option value="">-</option>
+                        @foreach (var c in ViewBag.Customers) { <option value="@c.Id">@c.Name</option> }
+                    </select>
+                </div>
+                <div class="col-md-4"><label class="form-label">@L.T("Supplier")</label>
+                    <select name="SupplierId" class="form-select">
+                        <option value="">-</option>
+                        @foreach (var s in ViewBag.Suppliers) { <option value="@s.Id">@s.Name</option> }
+                    </select>
+                </div>
+                <div class="col-12"><label class="form-label">@L.T("Notes")</label><textarea name="Notes" class="form-control" rows="2"></textarea></div>
+                <div class="col-12"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @L.T("Save")</button></div>
+            </div>
+        </form>
+    </div>
+</div>

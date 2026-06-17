@@ -1,0 +1,90 @@
+@model List<AccountingSystem.Models.PaymentRecord>
+@{
+    var L = ViewBag.Lang;
+    var dir = Context.Request.Cookies["direction"] ?? "rtl";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-cash-coin text-primary"></i> @L.T("Payments")</h2>
+    <a href="/Payments/Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L.T("AddPayment")</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="/Payments/Index" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">@L.T("From")</label>
+                <input type="date" name="startDate" class="form-control" value="@ViewBag.StartDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@L.T("To")</label>
+                <input type="date" name="endDate" class="form-control" value="@ViewBag.EndDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@L.T("Type")</label>
+                <select name="type" class="form-select">
+                    <option value="">@L.T("All")</option>
+                    <option value="CustomerPayment" selected="@(ViewBag.Type == "CustomerPayment")">@L.T("CustomerPayment")</option>
+                    <option value="SupplierPayment" selected="@(ViewBag.Type == "SupplierPayment")">@L.T("SupplierPayment")</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-secondary w-100"><i class="bi bi-funnel"></i> @L.T("Filter")</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>@L.T("Date")</th>
+                        <th>@L.T("Type")</th>
+                        <th>@L.T("Name")</th>
+                        <th>@L.T("Amount")</th>
+                        <th>@L.T("PaymentMethod")</th>
+                        <th>@L.T("Reference")</th>
+                        <th>@L.T("User")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>
+                                    @if(item.Type == "CustomerPayment")
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-arrow-down-left"></i> @L.T("CustomerPayment")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger"><i class="bi bi-arrow-up-right"></i> @L.T("SupplierPayment")</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(item.Type == "CustomerPayment" ? item.Customer?.Name : item.Supplier?.Name)
+                                </td>
+                                <td class="fw-bold @(item.Type == "CustomerPayment" ? "text-success" : "text-danger")">
+                                    @string.Format("{0:N2}", item.Amount)
+                                </td>
+                                <td>@L.T(item.PaymentMethod)</td>
+                                <td>@item.Reference</td>
+                                <td>@(item.User?.Name ?? "-")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="7" class="text-center text-muted py-4">@L.T("NoRecords")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

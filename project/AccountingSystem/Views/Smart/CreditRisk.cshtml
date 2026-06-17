@@ -1,0 +1,56 @@
+@model List<AccountingSystem.Models.CreditRiskResult>
+@{
+    var L = ViewBag.Lang;
+}
+<div class="page-header">
+    <h4><i class="bi bi-shield-exclamation"></i> @L.T("CreditRisk")</h4>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-people"></i> @L.T("Customers")
+        <span class="badge bg-secondary ms-2">@Model.Count</span>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-sm table-hover">
+            <thead>
+                <tr>
+                    <th>@L.T("Customer")</th>
+                    <th>@L.T("Invoices")</th>
+                    <th>@L.T("TotalDebt")</th>
+                    <th>@L.T("Overdue")</th>
+                    <th>@L.T("AvgPaymentDays")</th>
+                    <th>@L.T("PaymentRatio")</th>
+                    <th>@L.T("RiskScore")</th>
+                    <th>@L.T("Status")</th>
+                    <th>@L.T("LastPurchase")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var c in Model)
+                    {
+                        var rowClass = c.RiskLevel == "High" ? "table-danger" : c.RiskLevel == "Medium" ? "table-warning" : "";
+                        var badgeClass = c.RiskLevel == "High" ? "bg-danger" : c.RiskLevel == "Medium" ? "bg-warning text-dark" : "bg-success";
+                        <tr class="@rowClass">
+                            <td>@(L.IsArabic() ? c.CustomerNameAr : c.CustomerName)</td>
+                            <td>@c.TotalInvoices</td>
+                            <td>@c.TotalDebt.ToString("N2")</td>
+                            <td class="text-danger">@c.OverdueAmount.ToString("N2")</td>
+                            <td>@c.AvgPaymentDays @L.T("Days")</td>
+                            <td>@c.PaymentRatio.ToString("P0")</td>
+                            <td>@c.RiskScore.ToString("N0")</td>
+                            <td><span class="badge @badgeClass">@c.RiskLevel</span></td>
+                            <td>@(c.LastPurchaseDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="9" class="text-muted">@L.T("NoRecords")</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

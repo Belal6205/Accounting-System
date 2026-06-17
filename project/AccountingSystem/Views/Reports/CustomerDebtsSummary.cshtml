@@ -1,0 +1,127 @@
+@using AccountingSystem.Controllers
+@{
+    var L = ViewBag.Lang;
+    var summary = ViewBag.Summary as List<CustomerDebtSummaryViewModel> ?? new List<CustomerDebtSummaryViewModel>();
+}
+
+<div class="page-header d-flex justify-content-between align-items-center mb-4 no-print">
+    <h4>@L.T("CustomerDebts") - @L.T("SummaryStatement")</h4>
+    <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-printer"></i> @L.T("Print")</button>
+    </div>
+</div>
+
+<!-- Print Header -->
+<div class="d-none d-print-block mb-4 text-center">
+    <h2>@L.T("CustomerDebts") - @L.T("SummaryStatement")</h2>
+    <p class="text-muted">@DateTime.Now.ToString("yyyy-MM-dd HH:mm")</p>
+    <hr />
+</div>
+
+<div class="card mb-4 no-print">
+    <div class="card-body">
+        <form method="get" action="/Reports/CustomerDebts" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">@L.T("CustomerName")</label>
+                <select name="customerId" class="form-select select2">
+                    <option value="">-- @L.T("Select") --</option>
+                    @foreach (var c in ViewBag.Customers)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@L.T("StartDate")</label>
+                <input type="date" name="startDate" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@L.T("EndDate")</label>
+                <input type="date" name="endDate" class="form-control" />
+            </div>
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> @L.T("Search")</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header no-print d-flex justify-content-between align-items-center">
+        <span>@L.T("Customers")</span>
+        <input type="text" id="tableSearch" class="form-control form-control-sm w-25" placeholder="@L.T("Search")..." />
+    </div>
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped mb-0" id="summaryTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@L.T("CustomerName")</th>
+                        <th>@L.T("Phone")</th>
+                        <th class="text-end">@L.T("TotalInvoices")</th>
+                        <th class="text-end">@L.T("TotalPayments")</th>
+                        <th class="text-end">@L.T("Returns")</th>
+                        <th class="text-end">@L.T("NetBalance")</th>
+                        <th class="no-print">@L.T("Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ 
+                        int i = 1; 
+                        decimal totalInvoices = 0;
+                        decimal totalPayments = 0;
+                        decimal totalReturns = 0;
+                        decimal totalNetDebt = 0;
+                    }
+                    @foreach (var c in summary)
+                    {
+                        totalInvoices += c.InvoicesTotal;
+                        totalPayments += (c.CashPaidTotal + c.InstallmentsPaidTotal + c.ChecksPaidTotal);
+                        totalReturns += c.ReturnsTotal;
+                        totalNetDebt += c.NetDebt;
+
+                        <tr>
+                            <td>@(i++)</td>
+                            <td>@c.CustomerName</td>
+                            <td>@(c.Phone ?? "-")</td>
+                            <td class="text-end">@string.Format("{0:N2}", c.InvoicesTotal)</td>
+                            <td class="text-end">@string.Format("{0:N2}", c.CashPaidTotal + c.InstallmentsPaidTotal + c.ChecksPaidTotal)</td>
+                            <td class="text-end text-danger">@string.Format("{0:N2}", c.ReturnsTotal)</td>
+                            <td class="text-end font-weight-bold @(c.NetDebt > 0 ? "text-danger" : "text-success")">
+                                @string.Format("{0:N2}", c.NetDebt)
+                            </td>
+                            <td class="no-print">
+                                <a href="/Reports/CustomerDebts?customerId=@c.CustomerId" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> @L.T("View")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-dark">
+                        <td colspan="3">@L.T("Total")</td>
+                        <td class="text-end">@string.Format("{0:N2}", totalInvoices)</td>
+                        <td class="text-end">@string.Format("{0:N2}", totalPayments)</td>
+                        <td class="text-end">@string.Format("{0:N2}", totalReturns)</td>
+                        <td class="text-end">@string.Format("{0:N2}", totalNetDebt)</td>
+                        <td class="no-print"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('tableSearch')?.addEventListener('keyup', function() {
+        var value = this.value.toLowerCase();
+        var rows = document.querySelectorAll('#summaryTable tbody tr');
+        rows.forEach(row => {
+            row.style.display = row.textContent.toLowerCase().indexOf(value) > -1 ? '' : 'none';
+        });
+    });
+</script>
+}

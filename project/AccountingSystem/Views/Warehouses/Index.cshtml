@@ -1,0 +1,64 @@
+@model List<AccountingSystem.Models.Warehouse>
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("Warehouses")</h4>
+    <div>
+        <a href="/Warehouses/Transfer" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left-right"></i> @L.T("Transfer")</a>
+        <a href="/Warehouses/Movements" class="btn btn-outline-info btn-sm"><i class="bi bi-list"></i> @L.T("Movements")</a>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> @L.T("Add")</button>
+    </div>
+</div>
+<div class="row g-3">
+    @foreach (var w in Model)
+    {
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="bi bi-building"></i> @(L.IsArabic() ? w.NameAr : w.Name)</h5>
+                    <p class="text-muted">@(w.Location ?? "-")</p>
+                    <div class="d-flex justify-content-between">
+                        <span class="badge @(w.IsActive?"bg-success":"bg-danger")">@(w.IsActive ? @L.T("Active") : @L.T("Inactive"))</span>
+                        <div class="table-actions">
+                            <button class="btn btn-sm btn-outline-primary" onclick="editWH(@w.Id,'@w.Name','@w.NameAr','@(w.Location??"")')"><i class="bi bi-pencil"></i></button>
+                            <form method="post" action="/Warehouses/Delete/@w.Id" style="display:inline" onsubmit="return confirm('@L.T("AreYouSure")')"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="/Warehouses/Create">
+        <div class="modal-header"><h5>@L.T("Add")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <div class="mb-3"><label>@L.T("Name") (EN)</label><input name="Name" class="form-control" required /></div>
+            <div class="mb-3"><label>@L.T("Name") (AR)</label><input name="NameAr" class="form-control" /></div>
+            <div class="mb-3"><label>@L.T("Location")</label><input name="Location" class="form-control" /></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Save")</button></div>
+    </form>
+</div></div></div>
+
+<div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="/Warehouses/Edit">
+        <div class="modal-header"><h5>@L.T("Edit")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <input type="hidden" name="Id" id="editId" />
+            <div class="mb-3"><label>@L.T("Name") (EN)</label><input name="Name" id="editName" class="form-control" required /></div>
+            <div class="mb-3"><label>@L.T("Name") (AR)</label><input name="NameAr" id="editNameAr" class="form-control" /></div>
+            <div class="mb-3"><label>@L.T("Location")</label><input name="Location" id="editLoc" class="form-control" /></div>
+            <div class="form-check"><input name="IsActive" value="true" type="checkbox" class="form-check-input" id="editActive" /><label class="form-check-label" for="editActive">@L.T("Active")</label></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Save")</button></div>
+    </form>
+</div></div></div>
+
+<script>
+function editWH(id, name, nameAr, loc) {
+    document.getElementById('editId').value = id; document.getElementById('editName').value = name;
+    document.getElementById('editNameAr').value = nameAr; document.getElementById('editLoc').value = loc;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>

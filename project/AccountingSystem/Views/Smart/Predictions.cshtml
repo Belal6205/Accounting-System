@@ -1,0 +1,87 @@
+@{
+    var L = ViewBag.Lang;
+    var forecasts = ViewBag.Forecasts as List<AccountingSystem.Models.SalesForecast>;
+    var stockOuts = ViewBag.StockOuts as List<AccountingSystem.Models.StockOutPrediction>;
+}
+<div class="page-header">
+    <h4><i class="bi bi-graph-up-arrow"></i> @L.T("Analysis")</h4>
+</div>
+
+<div class="row g-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-bar-chart-line"></i> @L.T("SalesQuotations") @L.T("Forecast")</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>@L.T("Product")</th>
+                            <th>@L.T("MonthlyAvgSales")</th>
+                            <th>@L.T("MonthlyAvgSales") @L.T("Revenue")</th>
+                            <th>@L.T("PredictedNextMonth")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (forecasts != null && forecasts.Any())
+                        {
+                            @foreach (var f in forecasts)
+                            {
+                                <tr>
+                                    <td>@(L.IsArabic() ? f.ProductNameAr : f.ProductName)</td>
+                                    <td>@f.MonthlyAvgQty</td>
+                                    <td>@f.MonthlyAvgRevenue.ToString("N2")</td>
+                                    <td><strong>@f.PredictedNextMonth</strong></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="4" class="text-muted">@L.T("NoRecords")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-exclamation-triangle"></i> @L.T("StockPrediction")</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>@L.T("Product")</th>
+                            <th>@L.T("AvailableStock")</th>
+                            <th>@L.T("MonthlyAvgSales")</th>
+                            <th>@L.T("DaysUntilStockout")</th>
+                            <th>@L.T("Status")</th>
+                            <th>@L.T("PurchaseSuggest")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (stockOuts != null && stockOuts.Any())
+                        {
+                            @foreach (var s in stockOuts)
+                            {
+                                var riskClass = s.Risk == "Critical" ? "text-danger" : s.Risk == "High" ? "text-warning" : "text-success";
+                                <tr class="@(s.Risk=="Critical"?"table-danger":s.Risk=="High"?"table-warning":"")">
+                                    <td>@(L.IsArabic() ? s.ProductNameAr : s.ProductName)</td>
+                                    <td>@s.CurrentStock</td>
+                                    <td>@s.MonthlySales.ToString("N0")</td>
+                                    <td>@(s.DaysUntilStockout >= 999 ? "∞" : s.DaysUntilStockout.ToString())</td>
+                                    <td class="@riskClass"><strong>@s.Risk</strong></td>
+                                    <td>@s.SuggestedOrder</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="6" class="text-muted">@L.T("NoRecords")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

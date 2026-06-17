@@ -1,0 +1,37 @@
+@model List<AccountingSystem.Models.User>
+@{
+    var L = ViewBag.Lang;
+}
+<div class="page-header">
+    <h4>@L.T("Users")</h4>
+    <a href="/Users/Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> @L.T("Add")</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped mb-0">
+                <thead><tr><th>@L.T("Name")</th><th>@L.T("Email")</th><th>@L.T("Role")</th><th>@L.T("Status")</th><th>@L.T("Actions")</th></tr></thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr>
+                            <td>@u.Name @(u.IsHost ? "(Host)" : "")</td>
+                            <td>@u.Email</td>
+                            <td><span class="badge bg-info">@L.T(u.Role)</span></td>
+                            <td><span class="badge @(u.IsActive?"bg-success":"bg-danger")">@(u.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="table-actions">
+                                <a href="/Users/Edit/@u.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                @if (!u.IsHost)
+                                {
+                                    <form method="post" action="/Users/Delete/@u.Id" style="display:inline" onsubmit="return confirm('@L.T("AreYouSure")')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

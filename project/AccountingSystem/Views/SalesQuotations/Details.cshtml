@@ -1,0 +1,61 @@
+@model SalesQuotation
+@{ var L = ViewBag.Lang; }
+<div class="page-header no-print">
+    <h4>@L.T("Quotations") #@Model.QuoteNumber</h4>
+    <div>
+        <button class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> @L.T("Print")</button>
+        @if (Model.Status != "Converted" && Model.Status != "Cancelled")
+        {
+            <form method="post" action="/SalesQuotations/ConvertToSale/@Model.Id" style="display:inline">
+                <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-cart-check"></i> @L.T("ConvertToSale")</button>
+            </form>
+            <form method="post" action="/SalesQuotations/Cancel/@Model.Id" style="display:inline" onsubmit="return confirm('@L.T("AreYouSure")')">
+                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i></button>
+            </form>
+        }
+        <a href="/SalesQuotations" class="btn btn-outline-primary btn-sm"><i class="bi bi-list"></i> @L.T("Back")</a>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <strong>@L.T("Invoice") #:</strong> @Model.QuoteNumber<br />
+                <strong>@L.T("Date"):</strong> @Model.Date.ToString("yyyy-MM-dd HH:mm")<br />
+                <strong>@L.T("ValidUntil"):</strong> @(Model.ValidUntil?.ToString("yyyy-MM-dd") ?? "-")<br />
+            </div>
+            <div class="col-md-6">
+                <strong>@L.T("Customer"):</strong> @(Model.Customer?.Name ?? "-")<br />
+                <strong>@L.T("Status"):</strong>
+                <span class="badge @(Model.Status=="Draft"?"bg-secondary":Model.Status=="Sent"?"bg-info":Model.Status=="Accepted"?"bg-success":Model.Status=="Converted"?"bg-primary":"bg-danger")">@L.T(Model.Status)</span>
+                @if (Model.ConvertedSale != null) { <br /><strong>@L.T("ConvertedToSale"):</strong> <a href="/Sales/Details/@Model.ConvertedSaleId">@Model.ConvertedSale.InvoiceNumber</a> }
+            </div>
+        </div>
+        <div class="table-container mb-3">
+            <table class="table table-bordered">
+                <thead><tr><th>#</th><th>@L.T("Product")</th><th>@L.T("Price")</th><th>@L.T("Quantity")</th><th>@L.T("Total")</th></tr></thead>
+                <tbody>
+                    @{ int i = 1; }
+                    @foreach (var item in Model.Items!)
+                    {
+                        <tr>
+                            <td>@(i++)</td>
+                            <td>@(L.IsArabic() ? item.Product?.NameAr : item.Product?.Name)</td>
+                            <td>@item.Price.ToString("N2")</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.Total.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("Total")</strong></td><td>@Model.Total.ToString("N2")</td></tr>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("Discount")</strong></td><td>@Model.Discount.ToString("N2")</td></tr>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("Tax")</strong></td><td>@Model.Tax.ToString("N2")</td></tr>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("GrandTotal")</strong></td><td><strong>@Model.GrandTotal.ToString("N2")</strong></td></tr>
+                </tfoot>
+            </table>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.Notes)) { <div class="mb-3"><strong>@L.T("Notes"):</strong><p class="text-muted">@Model.Notes</p></div> }
+        <p class="text-muted"><small>@L.T("CreatedBy"): @(Model.User?.Name ?? "-")</small></p>
+    </div>
+</div>

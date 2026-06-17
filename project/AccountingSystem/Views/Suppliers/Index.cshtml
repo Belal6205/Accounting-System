@@ -1,0 +1,74 @@
+@model PagedList<Supplier>
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("Suppliers")</h4>
+    <div>
+        <a href="/Reports/ExportExcel?type=suppliers" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel"></i> @L.T("Excel")</a>
+        <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#importModal"><i class="bi bi-upload"></i> @L.T("Import")</button>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> @L.T("Add")</button>
+    </div>
+</div>
+<form method="get" class="mb-2">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control" placeholder="@L.T("Search")..." value="@Model.Search" />
+        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+    </div>
+</form>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>@L.T("Name")</th><th>@L.T("Phone")</th><th>@L.T("Email")</th><th>@L.T("Total")</th><th>@L.T("Actions")</th></tr></thead>
+            <tbody>
+                @foreach (var s in Model.Items)
+                {
+                    <tr>
+                        <td>@s.Name</td>
+                        <td>@(s.Phone ?? "-")</td>
+                        <td>@(s.Email ?? "-")</td>
+                        <td>@s.TotalSales.ToString("N2")</td>
+                        <td class="table-actions">
+                            <button class="btn btn-sm btn-outline-primary" onclick="editSupplier(@s.Id,'@s.Name','@(s.Phone??"")','@(s.Email??"")','@(s.Address??"")')"><i class="bi bi-pencil"></i></button>
+                            <form method="post" action="/Suppliers/Delete/@s.Id" style="display:inline" onsubmit="return confirm('@L.T("AreYouSure")')"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@{ var qs = !string.IsNullOrEmpty(Model.Search) ? "&search=" + Model.Search : ""; }
+<nav class="mt-2"><ul class="pagination pagination-sm justify-content-center">
+    @if (Model.HasPrev) { <li class="page-item"><a class="page-link" href="?page=1@qs">@L.T("First")</a></li><li class="page-item"><a class="page-link" href="?page=@(Model.Page-1)@qs">@L.T("Prev")</a></li> }
+    <li class="page-item disabled"><span class="page-link">@Model.Page / @Model.TotalPages</span></li>
+    @if (Model.HasNext) { <li class="page-item"><a class="page-link" href="?page=@(Model.Page+1)@qs">@L.T("Next")</a></li><li class="page-item"><a class="page-link" href="?page=@Model.TotalPages@qs">@L.T("Last")</a></li> }
+</ul></nav>
+
+<div class="modal fade" id="addModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="/Suppliers/Create"><div class="modal-header"><h5>@L.T("AddSupplier")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <div class="mb-3"><label class="form-label">@L.T("Name")</label><input name="Name" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">@L.T("Phone")</label><input name="Phone" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">@L.T("Email")</label><input name="Email" type="email" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">@L.T("Address")</label><textarea name="Address" class="form-control" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Save")</button></div></form>
+</div></div></div>
+<div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="/Suppliers/Edit"><div class="modal-header"><h5>@L.T("Edit")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <input type="hidden" name="Id" id="editId" /><input type="hidden" name="TotalSales" id="editTotal" />
+        <div class="mb-3"><label class="form-label">@L.T("Name")</label><input name="Name" id="editName" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">@L.T("Phone")</label><input name="Phone" id="editPhone" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">@L.T("Email")</label><input name="Email" id="editEmail" type="email" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">@L.T("Address")</label><textarea name="Address" id="editAddress" class="form-control" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Save")</button></div></form>
+</div></div></div>
+<div class="modal fade" id="importModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="/Suppliers/BulkImport" enctype="multipart/form-data"><div class="modal-header"><h5>@L.T("Import") @L.T("Suppliers")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><p class="text-muted">@L.T("CSV format"): Name,Phone,Email,Address</p><input type="file" name="file" class="form-control" accept=".csv" required /></div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Import")</button></div></form>
+</div></div></div>
+<script>
+function editSupplier(id,n,p,e,a){document.getElementById('editId').value=id;document.getElementById('editName').value=n;document.getElementById('editPhone').value=p;document.getElementById('editEmail').value=e;document.getElementById('editAddress').value=a;new bootstrap.Modal(document.getElementById('editModal')).show();}
+</script>

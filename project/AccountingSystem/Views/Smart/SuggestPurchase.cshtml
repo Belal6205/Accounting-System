@@ -1,0 +1,24 @@
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("PurchaseSuggest")</h4>
+    <a href="/Purchases/Create" class="btn btn-primary btn-sm"><i class="bi bi-cart-plus"></i> @L.T("CreateInvoice")</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>@L.T("Product")</th><th>@L.T("CurrentStock")</th><th>@L.T("LowStock")</th><th>@L.T("MonthlySales")</th><th>@L.T("SuggestedQty")</th></tr></thead>
+            <tbody>
+                @foreach (var s in ViewBag.Suggestions)
+                {
+                    <tr>
+                        <td>@(L.IsArabic() ? s.Product.NameAr : s.Product.Name)</td>
+                        <td>@s.Product.CurrentStock</td>
+                        <td>@s.Product.LowStockAlert</td>
+                        <td>@s.MonthlySales.ToString("N1")</td>
+                        <td><strong class="text-success">@s.SuggestedQty</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

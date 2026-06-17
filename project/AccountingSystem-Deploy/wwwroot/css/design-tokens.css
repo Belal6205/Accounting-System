@@ -1,0 +1,23 @@
+/* design-tokens.css */
+:root {
+  --color-primary: hsl(220, 65%, 45%); /* Navy blue */
+  --color-primary-dark: hsl(220, 65%, 35%);
+  --color-primary-light: hsl(220, 65%, 55%);
+  --color-bg: #f8f9fa; /* Light background */
+  --color-bg-dark: #1e1e2f; /* Dark mode background */
+  --color-surface: #ffffff;
+  --color-surface-dark: #2d2d3a;
+  --color-text: #212529;
+  --color-text-dark: #e0e0e0;
+  --color-muted: #6c757d;
+  --color-muted-dark: #a1a1b5;
+  --border-radius: 0.5rem;
+  --transition: 0.2s ease-in-out;
+}
+
+[data-theme="dark"] {
+  --color-bg: var(--color-bg-dark);
+  --color-surface: var(--color-surface-dark);
+  --color-text: var(--color-text-dark);
+  --color-muted: var(--color-muted-dark);
+}

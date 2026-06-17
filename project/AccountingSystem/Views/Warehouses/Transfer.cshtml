@@ -1,0 +1,66 @@
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("Transfer")</h4>
+    <a href="/Warehouses" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> @L.T("Cancel")</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="/Warehouses/CreateTransfer">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">@L.T("FromWarehouse")</label>
+                    <select name="fromWarehouseId" class="form-select" required>
+                        @foreach (var w in ViewBag.Warehouses)
+                        {
+                            <option value="@w.Id">@(L.IsArabic() ? w.NameAr : w.Name)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">@L.T("ToWarehouse")</label>
+                    <select name="toWarehouseId" class="form-select" required>
+                        @foreach (var w in ViewBag.Warehouses)
+                        {
+                            <option value="@w.Id">@(L.IsArabic() ? w.NameAr : w.Name)</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">@L.T("Products")</label>
+                <select class="form-select" id="productSelect" onchange="addProduct()">
+                    <option value="">-- @L.T("Select") --</option>
+                    @foreach (var p in ViewBag.Products)
+                    {
+                        <option value="@p.Id" data-name="@p.Name" data-nameAr="@p.NameAr" data-stock="@p.CurrentStock">@p.Name - @p.NameAr (@L.T("Stock"): @p.CurrentStock)</option>
+                    }
+                </select>
+            </div>
+            <table class="table table-bordered" id="itemsTable">
+                <thead><tr><th>@L.T("Product")</th><th>@L.T("Quantity")</th><th></th></tr></thead>
+                <tbody id="itemsBody"></tbody>
+            </table>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-left-right"></i> @L.T("Transfer")</button>
+        </form>
+    </div>
+</div>
+<script>
+var items = []; var idx = 0;
+function addProduct() {
+    var sel = document.getElementById('productSelect'); var opt = sel.options[sel.selectedIndex];
+    if (!opt.value) return;
+    items.push({ idx: idx++, productId: opt.value, name: opt.getAttribute('data-name'), nameAr: opt.getAttribute('data-nameAr'), qty: 1 });
+    render(); sel.selectedIndex = 0;
+}
+function remove(i) { items = items.filter(x => x.idx != i); render(); }
+function render() {
+    var html = '';
+    items.forEach(function(it) {
+        html += '<tr><td>@(L.IsArabic() ? "'+it.nameAr+'" : "'+it.name+'")</td>' +
+            '<td><input type="number" name="quantities" class="form-control form-control-sm" value="'+it.qty+'" /></td>' +
+            '<td><button type="button" class="btn btn-sm btn-danger" onclick="remove('+it.idx+')"><i class="bi bi-x"></i></button></td></tr>' +
+            '<input type="hidden" name="productIds" value="'+it.productId+'" />';
+    });
+    document.getElementById('itemsBody').innerHTML = html;
+}
+</script>

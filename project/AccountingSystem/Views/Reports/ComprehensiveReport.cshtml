@@ -1,0 +1,372 @@
+@{
+    var L = ViewBag.Lang as AccountingSystem.Models.LanguageService;
+    bool isAr = L.IsArabic();
+    var dir = isAr ? "rtl" : "ltr";
+    
+    // Formatting helper
+    string FormatCurr(decimal amt) {
+        return amt.ToString("N2") + " " + (isAr ? "ج.م" : "EGP");
+    }
+}
+
+<style>
+    .comp-report-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-bottom: 3rem;
+    }
+    .report-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-bottom: 1.5rem;
+        background: #fff;
+        border: 1px solid rgba(0,0,0,0.04);
+        overflow: hidden;
+    }
+    .dark-mode .report-card {
+        background: #2a2a35;
+        border-color: rgba(255,255,255,0.05);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .report-card-header {
+        padding: 1.2rem 1.5rem;
+        font-weight: 600;
+        border-bottom: 1px solid rgba(0,0,0,0.06);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .dark-mode .report-card-header {
+        border-bottom-color: rgba(255,255,255,0.06);
+    }
+    .metric-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.85rem 1.5rem;
+        border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+    .dark-mode .metric-row {
+        border-bottom-color: rgba(255,255,255,0.04);
+    }
+    .metric-row:last-child {
+        border-bottom: none;
+    }
+    .metric-label {
+        color: #555;
+        font-size: 0.95rem;
+    }
+    .dark-mode .metric-label {
+        color: #b0b0c0;
+    }
+    .metric-value {
+        font-weight: 600;
+        font-size: 1.05rem;
+    }
+    .highlight-success {
+        color: #198754 !important;
+    }
+    .highlight-danger {
+        color: #dc3545 !important;
+    }
+    .highlight-info {
+        color: #0dcaf0 !important;
+    }
+    .highlight-warning {
+        color: #ffc107 !important;
+    }
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+    .total-summary-banner {
+        background: linear-gradient(135deg, var(--bs-primary) 0%, #1e4bb8 100%);
+        color: #fff;
+        border-radius: 12px;
+        padding: 1.75rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(var(--bs-primary-rgb), 0.2);
+    }
+    .filter-panel {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 1.2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    .dark-mode .filter-panel {
+        background: #20202a;
+        border-color: rgba(255,255,255,0.05);
+    }
+
+    /* Print styles */
+    @@media print {
+        body {
+            background: #fff !important;
+            color: #000 !important;
+            font-size: 11pt !important;
+        }
+        .sidebar, .topbar, .filter-panel, .btn, .help-float-btn, .help-popup, footer {
+            display: none !important;
+        }
+        .main-content {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+        }
+        .comp-report-container {
+            max-width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .report-card {
+            box-shadow: none !important;
+            border: 1px solid #ccc !important;
+            page-break-inside: avoid !important;
+            background: #fff !important;
+            color: #000 !important;
+        }
+        .total-summary-banner {
+            background: #f0f0f0 !important;
+            color: #000 !important;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+        }
+        .metric-value {
+            color: #000 !important;
+        }
+        .text-white {
+            color: #000 !important;
+        }
+    }
+</style>
+
+<div class="comp-report-container">
+    @* Page header *@
+    <div class="d-flex align-items-center justify-content-between mb-4 d-print-none">
+        <h4 class="mb-0 fw-bold">
+            <i class="bi bi-file-earmark-bar-graph text-primary me-2"></i>
+            @(isAr ? "التقرير المالي الشامل" : "Comprehensive Financial Report")
+        </h4>
+        <div>
+            <button class="btn btn-outline-secondary me-2" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i>
+                @(isAr ? "طباعة" : "Print")
+            </button>
+            <a href="/Reports" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                @(isAr ? "عودة" : "Back")
+            </a>
+        </div>
+    </div>
+
+    @* Print Only Header *@
+    <div class="d-none d-print-block text-center mb-4">
+        <h2>@(isAr ? "التقرير المالي الشامل للشركة" : "Company Comprehensive Financial Report")</h2>
+        <p class="text-muted">
+            @(isAr ? "تاريخ التقرير:" : "Generated on:") @DateTime.Now.ToString("yyyy-MM-dd HH:mm")
+            @if (ViewBag.StartDate != null || ViewBag.EndDate != null)
+            {
+                <br />
+                @(isAr ? "الفترة:" : "Period:") 
+                @(ViewBag.StartDate != null ? ((DateTime)ViewBag.StartDate).ToString("yyyy-MM-dd") : "-") 
+                @(isAr ? "إلى" : "to") 
+                @(ViewBag.EndDate != null ? ((DateTime)ViewBag.EndDate).ToString("yyyy-MM-dd") : "-")
+            }
+        </p>
+        <hr />
+    </div>
+
+    @* Filters *@
+    <div class="filter-panel d-print-none">
+        <form method="get" action="/Reports/ComprehensiveReport" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">@(isAr ? "من تاريخ" : "Start Date")</label>
+                <input type="date" name="startDate" class="form-control" value="@(ViewBag.StartDate != null ? ((DateTime)ViewBag.StartDate).ToString("yyyy-MM-dd") : "")" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">@(isAr ? "إلى تاريخ" : "End Date")</label>
+                <input type="date" name="endDate" class="form-control" value="@(ViewBag.EndDate != null ? ((DateTime)ViewBag.EndDate).ToString("yyyy-MM-dd") : "")" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="bi bi-filter me-1"></i>
+                    @(isAr ? "تصفية" : "Filter")
+                </button>
+                <a href="/Reports/ComprehensiveReport" class="btn btn-outline-secondary">
+                    @(isAr ? "مسح" : "Clear")
+                </a>
+            </div>
+        </form>
+    </div>
+
+    @* Banner Summary *@
+    <div class="total-summary-banner">
+        <div class="row g-3">
+            <div class="col-md-4 text-center border-end border-white border-opacity-25">
+                <h6 class="text-white text-opacity-75 mb-1">@(isAr ? "صافي الأرباح التشغيلية" : "Net Operating Profit")</h6>
+                <h2 class="fw-bold mb-0 text-white">@FormatCurr(ViewBag.NetProfit)</h2>
+            </div>
+            <div class="col-md-4 text-center border-end border-white border-opacity-25">
+                <h6 class="text-white text-opacity-75 mb-1">@(isAr ? "رصيد الخزينة الجاري" : "Treasury Balance")</h6>
+                <h2 class="fw-bold mb-0 text-white">@FormatCurr(ViewBag.TreasuryBalance)</h2>
+            </div>
+            <div class="col-md-4 text-center">
+                <h6 class="text-white text-opacity-75 mb-1">@(isAr ? "صافي قيمة السيولة" : "Net Liquid Position")</h6>
+                <h2 class="fw-bold mb-0 text-white">@FormatCurr(ViewBag.NetLiquidPosition)</h2>
+            </div>
+        </div>
+    </div>
+
+    @* Main Grid *@
+    <div class="report-grid">
+        
+        @* 1. Financial Card *@
+        <div class="report-card">
+            <div class="report-card-header bg-light">
+                <i class="bi bi-wallet2 text-primary"></i>
+                <span>@(isAr ? "الخلاصة المالية للفترة" : "Financial Overview")</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "إجمالي المبيعات (الإيرادات)" : "Total Sales (Revenue)")</span>
+                <span class="metric-value text-primary">@FormatCurr(ViewBag.TotalSales)</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "تكلفة البضاعة المباعة" : "Cost of Goods Sold (COGS)")</span>
+                <span class="metric-value highlight-danger">@FormatCurr(ViewBag.TotalSalesCost)</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "إجمالي الربح" : "Gross Profit")</span>
+                <span class="metric-value highlight-success">@FormatCurr(ViewBag.GrossProfit)</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "المصاريف التشغيلية" : "Operating Expenses")</span>
+                <span class="metric-value highlight-danger">@FormatCurr(ViewBag.TotalExpenses)</span>
+            </div>
+            <div class="metric-row bg-light bg-opacity-25 fw-bold">
+                <span class="metric-label fw-bold text-dark">@(isAr ? "صافي الربح" : "Net Profit")</span>
+                <span class="metric-value highlight-success">@FormatCurr(ViewBag.NetProfit)</span>
+            </div>
+        </div>
+
+        @* 2. Inventory Card *@
+        <div class="report-card">
+            <div class="report-card-header bg-light">
+                <i class="bi bi-box-seam text-success"></i>
+                <span>@(isAr ? "حالة المخازن والمخزون" : "Inventory & Stock")</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "إجمالي الأصناف والمنتجات" : "Total Product Catalog")</span>
+                <span class="metric-value">@ViewBag.TotalProducts</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "أصناف تحت حد الطلب / منخفضة" : "Low Stock Alert Items")</span>
+                <span class="metric-value @(ViewBag.LowStockCount > 0 ? "highlight-danger" : "")">@ViewBag.LowStockCount</span>
+            </div>
+            <div class="metric-row bg-light bg-opacity-25 fw-bold">
+                <span class="metric-label fw-bold text-dark">@(isAr ? "تقييم المخزون الحالي (بسعر التكلفة)" : "Total Stock Valuation (at Cost)")</span>
+                <span class="metric-value highlight-success">@FormatCurr(ViewBag.StockValuation)</span>
+            </div>
+        </div>
+
+        @* 3. Receivables/Payables Card *@
+        <div class="report-card">
+            <div class="report-card-header bg-light">
+                <i class="bi bi-arrow-left-right text-warning"></i>
+                <span>@(isAr ? "الذمم المالية المستحقة" : "Receivables & Payables")</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "مديونيات العملاء (مستحقات لنا)" : "Accounts Receivable (Customer Debts)")</span>
+                <span class="metric-value highlight-success">@FormatCurr(ViewBag.TotalReceivables)</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "مستحقات الموردين (التزامات علينا)" : "Accounts Payable (Supplier Payables)")</span>
+                <span class="metric-value highlight-danger">@FormatCurr(ViewBag.TotalPayables)</span>
+            </div>
+            <div class="metric-row bg-light bg-opacity-25 fw-bold">
+                <span class="metric-label fw-bold text-dark">@(isAr ? "صافي مركز السيولة المتوقع" : "Net Liquid Position")</span>
+                <span class="metric-value @(ViewBag.NetLiquidPosition >= 0 ? "highlight-success" : "highlight-danger")">@FormatCurr(ViewBag.NetLiquidPosition)</span>
+            </div>
+        </div>
+
+        @* 4. Checks Overview Card *@
+        <div class="report-card">
+            <div class="report-card-header bg-light">
+                <i class="bi bi-journal-text text-info"></i>
+                <span>@(isAr ? "ملخص الشيكات البنكية" : "Checks Overview")</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "شيكات واردة معلقة (عملاء)" : "Incoming Checks (Pending)")</span>
+                <span class="metric-value highlight-warning">@FormatCurr(ViewBag.IncomingPendingChecks)</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "شيكات واردة محصلة" : "Incoming Checks (Cleared)")</span>
+                <span class="metric-value highlight-success">@FormatCurr(ViewBag.IncomingClearedChecks)</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "شيكات صادرة معلقة (موردين)" : "Outgoing Checks (Pending)")</span>
+                <span class="metric-value highlight-warning">@FormatCurr(ViewBag.OutgoingPendingChecks)</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">@(isAr ? "شيكات صادرة مسددة" : "Outgoing Checks (Cleared)")</span>
+                <span class="metric-value highlight-success">@FormatCurr(ViewBag.OutgoingClearedChecks)</span>
+            </div>
+        </div>
+
+    </div>
+
+    @* 5. Cost Centers Overview *@
+    <div class="report-card mt-4">
+        <div class="report-card-header bg-light">
+            <i class="bi bi-diagram-3 text-purple" style="color: #6f42c1;"></i>
+            <span>@(isAr ? "توزيع مراكز التكلفة للفترة" : "Cost Centers Allocation")</span>
+        </div>
+        <div class="p-3">
+            @{
+                var ccExpenses = ViewBag.CostCenterExpenses as Dictionary<string, decimal> ?? new Dictionary<string, decimal>();
+                var ccSales = ViewBag.CostCenterSales as Dictionary<string, decimal> ?? new Dictionary<string, decimal>();
+                var allCcNames = ccExpenses.Keys.Union(ccSales.Keys).OrderBy(x => x).ToList();
+            }
+
+            @if (allCcNames.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>@(isAr ? "مركز التكلفة" : "Cost Center")</th>
+                                <th>@(isAr ? "المبيعات المخصصة (إيراد)" : "Allocated Sales (Income)")</th>
+                                <th>@(isAr ? "المصاريف المخصصة" : "Allocated Expenses")</th>
+                                <th>@(isAr ? "صافي التأثير" : "Net Impact")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ccName in allCcNames)
+                            {
+                                var salesVal = ccSales.TryGetValue(ccName, out var sVal) ? sVal : 0;
+                                var expVal = ccExpenses.TryGetValue(ccName, out var eVal) ? eVal : 0;
+                                var netVal = salesVal - expVal;
+                                <tr>
+                                    <td class="fw-semibold">@ccName</td>
+                                    <td class="text-primary">@FormatCurr(salesVal)</td>
+                                    <td class="highlight-danger">@FormatCurr(expVal)</td>
+                                    <td class="@(netVal >= 0 ? "highlight-success" : "highlight-danger") fw-bold">@FormatCurr(netVal)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-info-circle me-1" style="font-size: 1.25rem;"></i>
+                    @(isAr ? "لا توجد معاملات مخصصة لمراكز تكلفة خلال هذه الفترة." : "No transactions allocated to cost centers in this period.")
+                </div>
+            }
+        </div>
+    </div>
+</div>

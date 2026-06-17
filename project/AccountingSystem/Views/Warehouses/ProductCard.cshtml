@@ -1,0 +1,123 @@
+@model AccountingSystem.Models.Product
+@{
+    var L = ViewBag.Lang;
+    var dir = Context.Request.Cookies["direction"] ?? "rtl";
+    var product = ViewBag.Product as AccountingSystem.Models.Product;
+    var movements = ViewBag.Movements as List<AccountingSystem.Models.StockMovement>;
+    var warehouseStocks = ViewBag.WarehouseStocks as List<AccountingSystem.Models.WarehouseStock>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-card-checklist text-primary"></i> @L.T("ProductCard")</h2>
+    <div>
+        <a href="/Products/Edit/@product.Id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> @L.T("Edit")</a>
+        <a href="/Warehouses/Transfer" class="btn btn-outline-secondary"><i class="bi bi-arrow-left-right"></i> @L.T("Transfer")</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title text-primary"><i class="bi bi-info-circle"></i> @L.T("Details")</h5>
+                <hr>
+                <p><strong>@L.T("Name"):</strong> @(L.IsArabic() ? product.NameAr : product.Name)</p>
+                <p><strong>@L.T("Barcode"):</strong> @product.Barcode</p>
+                <p><strong>@L.T("Category"):</strong> @(L.IsArabic() ? product.Category?.NameAr : product.Category?.Name)</p>
+                <p><strong>@L.T("Price"):</strong> @string.Format("{0:N2}", product.SellingPrice)</p>
+                <p><strong>@L.T("Cost"):</strong> @string.Format("{0:N2}", product.CostPrice)</p>
+                <p>
+                    <strong>@L.T("StockBalance"):</strong> 
+                    <span class="badge @(product.CurrentStock <= product.ReorderPoint ? "bg-danger" : "bg-success") fs-6">
+                        @product.CurrentStock @product.Unit
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title text-primary"><i class="bi bi-building"></i> @L.T("AvailableStock") (@L.T("Warehouses"))</h5>
+                <hr>
+                <div class="table-container">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>@L.T("Location")</th>
+                                <th>@L.T("Quantity")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if(warehouseStocks != null && warehouseStocks.Any())
+                            {
+                                foreach(var ws in warehouseStocks)
+                                {
+                                    <tr>
+                                        <td>@ws.Warehouse?.Name (@ws.Warehouse?.Location)</td>
+                                        <td><span class="badge bg-primary">@ws.Quantity @product.Unit</span></td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted">@L.T("NoData")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-activity"></i> @L.T("Movements")</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>@L.T("Date")</th>
+                        <th>@L.T("Type")</th>
+                        <th>@L.T("Quantity")</th>
+                        <th>@L.T("From")</th>
+                        <th>@L.T("To")</th>
+                        <th>@L.T("Reference")</th>
+                        <th>@L.T("User")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (movements != null && movements.Any())
+                    {
+                        foreach (var m in movements)
+                        {
+                            <tr>
+                                <td>@m.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>
+                                    @if(m.Type == "In") { <span class="badge bg-success"><i class="bi bi-arrow-down"></i> @L.T("In")</span> }
+                                    else if(m.Type == "Out") { <span class="badge bg-danger"><i class="bi bi-arrow-up"></i> @L.T("Out")</span> }
+                                    else { <span class="badge bg-warning text-dark"><i class="bi bi-arrow-left-right"></i> @L.T("Transfer")</span> }
+                                </td>
+                                <td>@m.Quantity</td>
+                                <td>@(m.FromWarehouse?.Name ?? "-")</td>
+                                <td>@(m.ToWarehouse?.Name ?? "-")</td>
+                                <td>@m.Notes</td>
+                                <td>@(m.User?.Name ?? "-")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="7" class="text-center text-muted py-4">@L.T("NoRecords")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

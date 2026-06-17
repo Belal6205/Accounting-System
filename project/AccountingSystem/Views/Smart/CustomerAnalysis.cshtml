@@ -1,0 +1,91 @@
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("CustomerAnalysis")</h4>
+    <a href="/Smart" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> @L.T("Back")</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white"><i class="bi bi-trophy"></i> @L.T("TopCustomers")</div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>#</th><th>@L.T("Name")</th><th>@L.T("TotalSpent")</th><th>@L.T("InvoiceCount")</th><th>@L.T("LastPurchase")</th></tr></thead>
+                    <tbody>
+                        @{ int i = 1; }
+                        @foreach (var c in ViewBag.TopCustomers)
+                        {
+                            <tr>
+                                <td>@(i++)</td>
+                                <td>@c.Customer.Name</td>
+                                <td>@c.TotalSpent.ToString("N2")</td>
+                                <td>@c.InvoiceCount</td>
+                                <td>@(c.LastPurchase?.ToString("yyyy-MM-dd") ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning"><i class="bi bi-person-x"></i> @L.T("InactiveCustomers")</div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>@L.T("Name")</th><th>@L.T("Phone")</th><th>@L.T("LastPurchase")</th><th>@L.T("Actions")</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in ViewBag.InactiveCustomers)
+                        {
+                            <tr>
+                                <td>@c.Customer.Name</td>
+                                <td>@(c.Customer.Phone ?? "-")</td>
+                                <td>@(c.LastPurchase?.ToString("yyyy-MM-dd") ?? "-")</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(c.Customer.Email))
+                                    {
+                                        <button class="btn btn-sm btn-outline-primary" onclick="sendEmail(@c.Customer.Id,'@c.Customer.Email')"><i class="bi bi-envelope"></i></button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-danger text-white"><i class="bi bi-exclamation-triangle"></i> @L.T("OverdueCustomers")</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>@L.T("Customer")</th><th>@L.T("Invoice")</th><th>@L.T("DueDate")</th><th>@L.T("Remaining")</th></tr></thead>
+            <tbody>
+                @foreach (var c in ViewBag.OverdueCustomers)
+                {
+                    <tr>
+                        <td>@(c.Customer?.Name ?? "-")</td>
+                        <td>@c.InvoiceNumber</td>
+                        <td class="text-danger">@(c.DueDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                        <td class="text-danger">@c.RemainingAmount.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function sendEmail(id, email) {
+    var subj = prompt('Subject:', 'Special offer for you!');
+    if(!subj) return;
+    var body = prompt('Message:', 'Dear customer, we have a special offer for you...');
+    if(!body) return;
+    fetch('/Smart/SendEmail', {
+        method: 'POST',
+        headers: {'Content-Type':'application/x-www-form-urlencoded'},
+        body: 'customerId='+id+'&subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)
+    }).then(r=>r.json()).then(d => alert(d.success ? 'Email sent!' : 'Error: '+d.message));
+}
+</script>

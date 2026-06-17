@@ -1,0 +1,80 @@
+@model AccountingSystem.Models.Product
+@{
+    var L = ViewBag.Lang;
+}
+<div class="page-header">
+    <h4>@L.T("AddProduct")</h4>
+    <a href="/Products" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> @L.T("Cancel")</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">@L.T("Name") (EN)</label>
+                    <input asp-for="Name" class="form-control" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">@L.T("Name") (AR)</label>
+                    <input asp-for="NameAr" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">@L.T("Barcode")</label>
+                    <input asp-for="Barcode" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">@L.T("Category")</label>
+                    <select asp-for="CategoryId" class="form-select">
+                        @foreach (var cat in ViewBag.Categories)
+                        {
+                            <option value="@cat.Id">@(L.IsArabic() ? cat.NameAr : cat.Name)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">@L.T("Unit")</label>
+                    <input asp-for="Unit" class="form-control" value="piece" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L.T("Price")</label>
+                    <input asp-for="SellingPrice" class="form-control" type="number" step="0.01" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L.T("Cost")</label>
+                    <input asp-for="CostPrice" class="form-control" type="number" step="0.01" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L.T("Quantity")</label>
+                    <input asp-for="CurrentStock" class="form-control" type="number" step="0.01" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L.T("LowStock")</label>
+                    <input asp-for="LowStockAlert" class="form-control" type="number" value="5" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L.T("ReorderPoint")</label>
+                    <input asp-for="ReorderPoint" class="form-control" type="number" value="10" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">@L.T("Image")</label>
+                    <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L.T("SerialNumber")</label>
+                    <input asp-for="SerialNumber" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L.T("StartDate")</label>
+                    <input asp-for="WarrantyStart" class="form-control" type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L.T("EndDate")</label>
+                    <input asp-for="WarrantyEnd" class="form-control" type="date" />
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @L.T("Save")</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

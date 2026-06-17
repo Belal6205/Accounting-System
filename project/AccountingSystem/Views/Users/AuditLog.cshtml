@@ -1,0 +1,29 @@
+@model List<AccountingSystem.Models.AuditLog>
+@{
+    var L = ViewBag.Lang;
+    var userMap = ViewBag.UserMap as Dictionary<int, AccountingSystem.Models.User>;
+}
+<div class="page-header">
+    <h4>@L.T("AuditLog")</h4>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped mb-0">
+                <thead><tr><th>@L.T("Date")</th><th>@L.T("User")</th><th>@L.T("Action")</th><th>@L.T("Entity")</th><th>@L.T("Details")</th></tr></thead>
+                <tbody>
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td>@log.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@(userMap?.ContainsKey(log.UserId) == true ? userMap[log.UserId].Name : "-")</td>
+                            <td><span class="badge bg-info">@log.Action</span></td>
+                            <td>@log.Entity</td>
+                            <td>@(log.Details ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

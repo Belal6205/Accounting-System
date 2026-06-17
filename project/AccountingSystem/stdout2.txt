@@ -1,0 +1,1193 @@
+Using launch settings from C:\Accounting system\project\AccountingSystem\Properties\launchSettings.json...
+warn: Microsoft.EntityFrameworkCore.Model.Validation[10622]
+      Entity 'User' has a global query filter defined and is the required end of a relationship with the entity 'AuditLog'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (33ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      PRAGMA journal_mode = 'wal';
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Companies" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Companies" PRIMARY KEY AUTOINCREMENT,
+          "Name" TEXT NOT NULL,
+          "NameAr" TEXT NOT NULL,
+          "Code" TEXT NULL,
+          "Address" TEXT NULL,
+          "Phone" TEXT NULL,
+          "Email" TEXT NULL,
+          "TaxNumber" TEXT NULL,
+          "Currency" TEXT NULL,
+          "CurrencyAr" TEXT NULL,
+          "EnableVat" INTEGER NOT NULL,
+          "VatRate" TEXT NOT NULL,
+          "IsActive" INTEGER NOT NULL,
+          "CreatedAt" TEXT NOT NULL
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "AiPredictions" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_AiPredictions" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "PredictionType" TEXT NOT NULL,
+          "EntityType" TEXT NOT NULL,
+          "EntityId" INTEGER NULL,
+          "Label" TEXT NOT NULL,
+          "LabelAr" TEXT NOT NULL,
+          "PredictedValue" TEXT NOT NULL,
+          "Confidence" TEXT NULL,
+          "Period" TEXT NOT NULL,
+          "GeneratedAt" TEXT NOT NULL,
+          "ExpiresAt" TEXT NULL,
+          CONSTRAINT "FK_AiPredictions_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "BackupSettings" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_BackupSettings" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "AutoBackup" INTEGER NOT NULL,
+          "Frequency" TEXT NOT NULL,
+          "LastBackup" TEXT NULL,
+          "BackupPath" TEXT NULL,
+          CONSTRAINT "FK_BackupSettings_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Categories" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Categories" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Name" TEXT NOT NULL,
+          "NameAr" TEXT NOT NULL,
+          "Description" TEXT NULL,
+          CONSTRAINT "FK_Categories_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "CostCenters" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_CostCenters" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Name" TEXT NOT NULL,
+          "NameAr" TEXT NOT NULL,
+          "Description" TEXT NULL,
+          "IsActive" INTEGER NOT NULL,
+          CONSTRAINT "FK_CostCenters_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "CostMethodSettings" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_CostMethodSettings" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Method" TEXT NOT NULL,
+          CONSTRAINT "FK_CostMethodSettings_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Currencies" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Currencies" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Code" TEXT NOT NULL,
+          "Name" TEXT NOT NULL,
+          "NameAr" TEXT NOT NULL,
+          "Symbol" TEXT NOT NULL,
+          "ExchangeRate" TEXT NOT NULL,
+          "IsDefault" INTEGER NOT NULL,
+          "IsActive" INTEGER NOT NULL,
+          CONSTRAINT "FK_Currencies_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "EmailSettings" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_EmailSettings" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "SmtpServer" TEXT NOT NULL,
+          "SmtpPort" INTEGER NOT NULL,
+          "SmtpUsername" TEXT NOT NULL,
+          "SmtpPassword" TEXT NOT NULL,
+          "FromEmail" TEXT NOT NULL,
+          "FromName" TEXT NOT NULL,
+          "UseSsl" INTEGER NOT NULL,
+          "IsActive" INTEGER NOT NULL,
+          CONSTRAINT "FK_EmailSettings_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Treasuries" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Treasuries" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Name" TEXT NOT NULL,
+          "NameAr" TEXT NOT NULL,
+          "Balance" TEXT NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          CONSTRAINT "FK_Treasuries_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Users" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Users" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Name" TEXT NOT NULL,
+          "Email" TEXT NOT NULL,
+          "Password" TEXT NOT NULL,
+          "Role" TEXT NOT NULL,
+          "IsActive" INTEGER NOT NULL,
+          "IsHost" INTEGER NOT NULL,
+          "Language" TEXT NOT NULL,
+          "Theme" TEXT NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          CONSTRAINT "FK_Users_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Warehouses" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Warehouses" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Name" TEXT NOT NULL,
+          "NameAr" TEXT NOT NULL,
+          "Location" TEXT NULL,
+          "IsActive" INTEGER NOT NULL,
+          CONSTRAINT "FK_Warehouses_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "AuditLogs" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_AuditLogs" PRIMARY KEY AUTOINCREMENT,
+          "UserId" INTEGER NOT NULL,
+          "Action" TEXT NOT NULL,
+          "Entity" TEXT NOT NULL,
+          "EntityId" INTEGER NULL,
+          "Details" TEXT NULL,
+          "Date" TEXT NOT NULL,
+          "IpAddress" TEXT NULL,
+          "CompanyId" INTEGER NULL,
+          CONSTRAINT "FK_AuditLogs_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Customers" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Customers" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Name" TEXT NOT NULL,
+          "Phone" TEXT NULL,
+          "Email" TEXT NULL,
+          "Address" TEXT NULL,
+          "TotalPurchases" TEXT NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          "CreatedById" INTEGER NOT NULL,
+          "UpdatedById" INTEGER NULL,
+          "UpdatedAt" TEXT NULL,
+          CONSTRAINT "FK_Customers_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Customers_Users_CreatedById" FOREIGN KEY ("CreatedById") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Customers_Users_UpdatedById" FOREIGN KEY ("UpdatedById") REFERENCES "Users" ("Id")
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Expenses" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Expenses" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Category" TEXT NOT NULL,
+          "Description" TEXT NOT NULL,
+          "Amount" TEXT NOT NULL,
+          "Date" TEXT NOT NULL,
+          "CostCenterId" INTEGER NULL,
+          "AttachmentPath" TEXT NULL,
+          "UserId" INTEGER NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          "CreatedById" INTEGER NOT NULL,
+          "UpdatedById" INTEGER NULL,
+          "UpdatedAt" TEXT NULL,
+          CONSTRAINT "FK_Expenses_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Expenses_CostCenters_CostCenterId" FOREIGN KEY ("CostCenterId") REFERENCES "CostCenters" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Expenses_Users_CreatedById" FOREIGN KEY ("CreatedById") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Expenses_Users_UpdatedById" FOREIGN KEY ("UpdatedById") REFERENCES "Users" ("Id"),
+          CONSTRAINT "FK_Expenses_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "MonthlyBudgets" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_MonthlyBudgets" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Year" INTEGER NOT NULL,
+          "Month" INTEGER NOT NULL,
+          "CashInTreasury" TEXT NOT NULL,
+          "AccountsReceivable" TEXT NOT NULL,
+          "StockValuation" TEXT NOT NULL,
+          "TotalAssets" TEXT NOT NULL,
+          "AccountsPayable" TEXT NOT NULL,
+          "TotalLiabilities" TEXT NOT NULL,
+          "TotalRevenue" TEXT NOT NULL,
+          "TotalCOGS" TEXT NOT NULL,
+          "TotalExpenses" TEXT NOT NULL,
+          "GrossProfit" TEXT NOT NULL,
+          "NetProfit" TEXT NOT NULL,
+          "Equity" TEXT NOT NULL,
+          "GeneratedAt" TEXT NOT NULL,
+          "GeneratedByUserId" INTEGER NOT NULL,
+          "GeneratedById" INTEGER NULL,
+          CONSTRAINT "FK_MonthlyBudgets_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_MonthlyBudgets_Users_GeneratedById" FOREIGN KEY ("GeneratedById") REFERENCES "Users" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Notifications" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Notifications" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "UserId" INTEGER NULL,
+          "Type" TEXT NOT NULL,
+          "Title" TEXT NOT NULL,
+          "TitleAr" TEXT NOT NULL,
+          "Message" TEXT NOT NULL,
+          "MessageAr" TEXT NOT NULL,
+          "Link" TEXT NULL,
+          "Entity" TEXT NULL,
+          "EntityId" INTEGER NULL,
+          "IsRead" INTEGER NOT NULL,
+          "IsGlobal" INTEGER NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          CONSTRAINT "FK_Notifications_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Notifications_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Suppliers" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Suppliers" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Name" TEXT NOT NULL,
+          "Phone" TEXT NULL,
+          "Email" TEXT NULL,
+          "Address" TEXT NULL,
+          "TotalSales" TEXT NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          "CreatedById" INTEGER NOT NULL,
+          "UpdatedById" INTEGER NULL,
+          "UpdatedAt" TEXT NULL,
+          CONSTRAINT "FK_Suppliers_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Suppliers_Users_CreatedById" FOREIGN KEY ("CreatedById") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Suppliers_Users_UpdatedById" FOREIGN KEY ("UpdatedById") REFERENCES "Users" ("Id")
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Transactions" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Transactions" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "TreasuryId" INTEGER NOT NULL,
+          "Type" TEXT NOT NULL,
+          "Amount" TEXT NOT NULL,
+          "Description" TEXT NULL,
+          "Date" TEXT NOT NULL,
+          "RelatedTo" TEXT NULL,
+          "RelatedId" INTEGER NULL,
+          "IsAutomatic" INTEGER NOT NULL,
+          "UserId" INTEGER NOT NULL,
+          CONSTRAINT "FK_Transactions_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Transactions_Treasuries_TreasuryId" FOREIGN KEY ("TreasuryId") REFERENCES "Treasuries" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Transactions_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "UserPermissions" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_UserPermissions" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "UserId" INTEGER NOT NULL,
+          "CanSales" INTEGER NOT NULL,
+          "CanPurchases" INTEGER NOT NULL,
+          "CanInventory" INTEGER NOT NULL,
+          "CanReports" INTEGER NOT NULL,
+          "CanUsers" INTEGER NOT NULL,
+          "CanPrices" INTEGER NOT NULL,
+          "CanCustomers" INTEGER NOT NULL,
+          "CanSuppliers" INTEGER NOT NULL,
+          "CanTreasury" INTEGER NOT NULL,
+          "CanExpenses" INTEGER NOT NULL,
+          "CanPayments" INTEGER NOT NULL,
+          "CanSettings" INTEGER NOT NULL,
+          "CanAuditLog" INTEGER NOT NULL,
+          "CanExport" INTEGER NOT NULL,
+          CONSTRAINT "FK_UserPermissions_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_UserPermissions_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Products" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Name" TEXT NOT NULL,
+          "NameAr" TEXT NOT NULL,
+          "Barcode" TEXT NULL,
+          "CategoryId" INTEGER NOT NULL,
+          "SellingPrice" TEXT NOT NULL,
+          "CostPrice" TEXT NOT NULL,
+          "LowStockAlert" INTEGER NOT NULL,
+          "ReorderPoint" INTEGER NOT NULL,
+          "CurrentStock" TEXT NOT NULL,
+          "Unit" TEXT NOT NULL,
+          "Image" TEXT NULL,
+          "SerialNumber" TEXT NULL,
+          "WarrantyStart" TEXT NULL,
+          "WarrantyEnd" TEXT NULL,
+          "DefaultWarehouseId" INTEGER NULL,
+          "CreatedAt" TEXT NOT NULL,
+          "CreatedById" INTEGER NOT NULL,
+          "UpdatedById" INTEGER NULL,
+          "UpdatedAt" TEXT NULL,
+          CONSTRAINT "FK_Products_Categories_CategoryId" FOREIGN KEY ("CategoryId") REFERENCES "Categories" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Products_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Products_Users_CreatedById" FOREIGN KEY ("CreatedById") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Products_Users_UpdatedById" FOREIGN KEY ("UpdatedById") REFERENCES "Users" ("Id"),
+          CONSTRAINT "FK_Products_Warehouses_DefaultWarehouseId" FOREIGN KEY ("DefaultWarehouseId") REFERENCES "Warehouses" ("Id") ON DELETE SET NULL
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Sales" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Sales" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "InvoiceNumber" TEXT NOT NULL,
+          "CustomerId" INTEGER NULL,
+          "Date" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          "Discount" TEXT NOT NULL,
+          "Tax" TEXT NOT NULL,
+          "TaxRate" TEXT NOT NULL,
+          "GrandTotal" TEXT NOT NULL,
+          "PaymentType" TEXT NOT NULL,
+          "PaidAmount" TEXT NOT NULL,
+          "RemainingAmount" TEXT NOT NULL,
+          "DueDate" TEXT NULL,
+          "Status" TEXT NOT NULL,
+          "CurrencyId" INTEGER NULL,
+          "CurrencyRate" TEXT NOT NULL,
+          "CostCenterId" INTEGER NULL,
+          "WarehouseId" INTEGER NULL,
+          "UserId" INTEGER NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          "CreatedById" INTEGER NOT NULL,
+          "UpdatedById" INTEGER NULL,
+          "UpdatedAt" TEXT NULL,
+          CONSTRAINT "FK_Sales_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Sales_CostCenters_CostCenterId" FOREIGN KEY ("CostCenterId") REFERENCES "CostCenters" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Sales_Currencies_CurrencyId" FOREIGN KEY ("CurrencyId") REFERENCES "Currencies" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Sales_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Sales_Users_CreatedById" FOREIGN KEY ("CreatedById") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Sales_Users_UpdatedById" FOREIGN KEY ("UpdatedById") REFERENCES "Users" ("Id"),
+          CONSTRAINT "FK_Sales_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Sales_Warehouses_WarehouseId" FOREIGN KEY ("WarehouseId") REFERENCES "Warehouses" ("Id") ON DELETE SET NULL
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "PaymentRecords" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_PaymentRecords" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Type" TEXT NOT NULL,
+          "CustomerId" INTEGER NULL,
+          "SupplierId" INTEGER NULL,
+          "Amount" TEXT NOT NULL,
+          "PaymentMethod" TEXT NOT NULL,
+          "Reference" TEXT NULL,
+          "Notes" TEXT NULL,
+          "Date" TEXT NOT NULL,
+          "UserId" INTEGER NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          CONSTRAINT "FK_PaymentRecords_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_PaymentRecords_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_PaymentRecords_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_PaymentRecords_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Purchases" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Purchases" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "InvoiceNumber" TEXT NOT NULL,
+          "SupplierId" INTEGER NULL,
+          "Date" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          "Discount" TEXT NOT NULL,
+          "Tax" TEXT NOT NULL,
+          "TaxRate" TEXT NOT NULL,
+          "GrandTotal" TEXT NOT NULL,
+          "PaymentType" TEXT NOT NULL,
+          "PaidAmount" TEXT NOT NULL,
+          "RemainingAmount" TEXT NOT NULL,
+          "DueDate" TEXT NULL,
+          "Status" TEXT NOT NULL,
+          "CurrencyId" INTEGER NULL,
+          "CurrencyRate" TEXT NOT NULL,
+          "CostCenterId" INTEGER NULL,
+          "WarehouseId" INTEGER NULL,
+          "UserId" INTEGER NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          "CreatedById" INTEGER NOT NULL,
+          "UpdatedById" INTEGER NULL,
+          "UpdatedAt" TEXT NULL,
+          CONSTRAINT "FK_Purchases_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Purchases_CostCenters_CostCenterId" FOREIGN KEY ("CostCenterId") REFERENCES "CostCenters" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Purchases_Currencies_CurrencyId" FOREIGN KEY ("CurrencyId") REFERENCES "Currencies" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Purchases_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id"),
+          CONSTRAINT "FK_Purchases_Users_CreatedById" FOREIGN KEY ("CreatedById") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Purchases_Users_UpdatedById" FOREIGN KEY ("UpdatedById") REFERENCES "Users" ("Id"),
+          CONSTRAINT "FK_Purchases_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Purchases_Warehouses_WarehouseId" FOREIGN KEY ("WarehouseId") REFERENCES "Warehouses" ("Id") ON DELETE SET NULL
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "StockMovements" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_StockMovements" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "ProductId" INTEGER NOT NULL,
+          "FromWarehouseId" INTEGER NULL,
+          "ToWarehouseId" INTEGER NULL,
+          "Type" TEXT NOT NULL,
+          "Quantity" TEXT NOT NULL,
+          "Reference" TEXT NULL,
+          "ReferenceId" INTEGER NULL,
+          "Notes" TEXT NULL,
+          "Date" TEXT NOT NULL,
+          "UserId" INTEGER NOT NULL,
+          CONSTRAINT "FK_StockMovements_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_StockMovements_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_StockMovements_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_StockMovements_Warehouses_FromWarehouseId" FOREIGN KEY ("FromWarehouseId") REFERENCES "Warehouses" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_StockMovements_Warehouses_ToWarehouseId" FOREIGN KEY ("ToWarehouseId") REFERENCES "Warehouses" ("Id") ON DELETE RESTRICT
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "WarehouseStocks" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_WarehouseStocks" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "ProductId" INTEGER NOT NULL,
+          "WarehouseId" INTEGER NOT NULL,
+          "Quantity" TEXT NOT NULL,
+          CONSTRAINT "FK_WarehouseStocks_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_WarehouseStocks_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_WarehouseStocks_Warehouses_WarehouseId" FOREIGN KEY ("WarehouseId") REFERENCES "Warehouses" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Installments" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Installments" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "SaleId" INTEGER NOT NULL,
+          "TotalAmount" TEXT NOT NULL,
+          "DownPayment" TEXT NOT NULL,
+          "NumberOfInstallments" INTEGER NOT NULL,
+          "InstallmentAmount" TEXT NOT NULL,
+          "StartDate" TEXT NOT NULL,
+          "Status" TEXT NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          "UserId" INTEGER NOT NULL,
+          CONSTRAINT "FK_Installments_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Installments_Sales_SaleId" FOREIGN KEY ("SaleId") REFERENCES "Sales" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_Installments_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "SaleItems" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_SaleItems" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "SaleId" INTEGER NOT NULL,
+          "ProductId" INTEGER NOT NULL,
+          "Quantity" TEXT NOT NULL,
+          "Price" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          CONSTRAINT "FK_SaleItems_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_SaleItems_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_SaleItems_Sales_SaleId" FOREIGN KEY ("SaleId") REFERENCES "Sales" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "SaleReturns" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_SaleReturns" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "SaleId" INTEGER NOT NULL,
+          "Date" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          "Reason" TEXT NULL,
+          "UserId" INTEGER NOT NULL,
+          CONSTRAINT "FK_SaleReturns_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_SaleReturns_Sales_SaleId" FOREIGN KEY ("SaleId") REFERENCES "Sales" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_SaleReturns_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "SalesQuotations" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_SalesQuotations" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "QuoteNumber" TEXT NOT NULL,
+          "CustomerId" INTEGER NULL,
+          "Date" TEXT NOT NULL,
+          "ValidUntil" TEXT NULL,
+          "Total" TEXT NOT NULL,
+          "Discount" TEXT NOT NULL,
+          "Tax" TEXT NOT NULL,
+          "GrandTotal" TEXT NOT NULL,
+          "Status" TEXT NOT NULL,
+          "ConvertedSaleId" INTEGER NULL,
+          "Notes" TEXT NULL,
+          "UserId" INTEGER NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          CONSTRAINT "FK_SalesQuotations_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_SalesQuotations_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id"),
+          CONSTRAINT "FK_SalesQuotations_Sales_ConvertedSaleId" FOREIGN KEY ("ConvertedSaleId") REFERENCES "Sales" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_SalesQuotations_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Checks" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Checks" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "Type" TEXT NOT NULL,
+          "CheckNumber" TEXT NOT NULL,
+          "BankName" TEXT NOT NULL,
+          "Amount" TEXT NOT NULL,
+          "DueDate" TEXT NOT NULL,
+          "Status" TEXT NOT NULL,
+          "CustomerId" INTEGER NULL,
+          "SupplierId" INTEGER NULL,
+          "SaleId" INTEGER NULL,
+          "PurchaseId" INTEGER NULL,
+          "Notes" TEXT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          "UserId" INTEGER NOT NULL,
+          CONSTRAINT "FK_Checks_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_Checks_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Checks_Purchases_PurchaseId" FOREIGN KEY ("PurchaseId") REFERENCES "Purchases" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Checks_Sales_SaleId" FOREIGN KEY ("SaleId") REFERENCES "Sales" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Checks_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_Checks_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "PurchaseItems" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_PurchaseItems" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "PurchaseId" INTEGER NOT NULL,
+          "ProductId" INTEGER NOT NULL,
+          "Quantity" TEXT NOT NULL,
+          "Price" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          CONSTRAINT "FK_PurchaseItems_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_PurchaseItems_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_PurchaseItems_Purchases_PurchaseId" FOREIGN KEY ("PurchaseId") REFERENCES "Purchases" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "PurchaseOrders" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_PurchaseOrders" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "OrderNumber" TEXT NOT NULL,
+          "SupplierId" INTEGER NULL,
+          "Date" TEXT NOT NULL,
+          "ExpectedDelivery" TEXT NULL,
+          "Total" TEXT NOT NULL,
+          "Discount" TEXT NOT NULL,
+          "Tax" TEXT NOT NULL,
+          "GrandTotal" TEXT NOT NULL,
+          "Status" TEXT NOT NULL,
+          "ConvertedPurchaseId" INTEGER NULL,
+          "Notes" TEXT NULL,
+          "UserId" INTEGER NOT NULL,
+          "CreatedAt" TEXT NOT NULL,
+          CONSTRAINT "FK_PurchaseOrders_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_PurchaseOrders_Purchases_ConvertedPurchaseId" FOREIGN KEY ("ConvertedPurchaseId") REFERENCES "Purchases" ("Id") ON DELETE SET NULL,
+          CONSTRAINT "FK_PurchaseOrders_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id"),
+          CONSTRAINT "FK_PurchaseOrders_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "PurchaseReturns" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_PurchaseReturns" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "PurchaseId" INTEGER NOT NULL,
+          "Date" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          "Reason" TEXT NULL,
+          "UserId" INTEGER NOT NULL,
+          CONSTRAINT "FK_PurchaseReturns_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_PurchaseReturns_Purchases_PurchaseId" FOREIGN KEY ("PurchaseId") REFERENCES "Purchases" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_PurchaseReturns_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "InstallmentPayments" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_InstallmentPayments" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "InstallmentId" INTEGER NOT NULL,
+          "DueDate" TEXT NOT NULL,
+          "Amount" TEXT NOT NULL,
+          "PaidAmount" TEXT NULL,
+          "PaidDate" TEXT NULL,
+          "Status" TEXT NOT NULL,
+          CONSTRAINT "FK_InstallmentPayments_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_InstallmentPayments_Installments_InstallmentId" FOREIGN KEY ("InstallmentId") REFERENCES "Installments" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "SaleReturnItems" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_SaleReturnItems" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "SaleReturnId" INTEGER NOT NULL,
+          "ProductId" INTEGER NOT NULL,
+          "Quantity" TEXT NOT NULL,
+          "Price" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          CONSTRAINT "FK_SaleReturnItems_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_SaleReturnItems_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_SaleReturnItems_SaleReturns_SaleReturnId" FOREIGN KEY ("SaleReturnId") REFERENCES "SaleReturns" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "SalesQuotationItems" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_SalesQuotationItems" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "SalesQuotationId" INTEGER NOT NULL,
+          "ProductId" INTEGER NOT NULL,
+          "Quantity" TEXT NOT NULL,
+          "Price" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          CONSTRAINT "FK_SalesQuotationItems_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_SalesQuotationItems_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_SalesQuotationItems_SalesQuotations_SalesQuotationId" FOREIGN KEY ("SalesQuotationId") REFERENCES "SalesQuotations" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "PurchaseOrderItems" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_PurchaseOrderItems" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "PurchaseOrderId" INTEGER NOT NULL,
+          "ProductId" INTEGER NOT NULL,
+          "Quantity" TEXT NOT NULL,
+          "Price" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          CONSTRAINT "FK_PurchaseOrderItems_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_PurchaseOrderItems_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_PurchaseOrderItems_PurchaseOrders_PurchaseOrderId" FOREIGN KEY ("PurchaseOrderId") REFERENCES "PurchaseOrders" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "PurchaseReturnItems" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_PurchaseReturnItems" PRIMARY KEY AUTOINCREMENT,
+          "CompanyId" INTEGER NOT NULL,
+          "PurchaseReturnId" INTEGER NOT NULL,
+          "ProductId" INTEGER NOT NULL,
+          "Quantity" TEXT NOT NULL,
+          "Price" TEXT NOT NULL,
+          "Total" TEXT NOT NULL,
+          CONSTRAINT "FK_PurchaseReturnItems_Companies_CompanyId" FOREIGN KEY ("CompanyId") REFERENCES "Companies" ("Id") ON DELETE RESTRICT,
+          CONSTRAINT "FK_PurchaseReturnItems_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE CASCADE,
+          CONSTRAINT "FK_PurchaseReturnItems_PurchaseReturns_PurchaseReturnId" FOREIGN KEY ("PurchaseReturnId") REFERENCES "PurchaseReturns" ("Id") ON DELETE CASCADE
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_AiPredictions_CompanyId" ON "AiPredictions" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_AuditLogs_UserId" ON "AuditLogs" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_BackupSettings_CompanyId" ON "BackupSettings" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Categories_CompanyId" ON "Categories" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Checks_CompanyId" ON "Checks" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Checks_CustomerId" ON "Checks" ("CustomerId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Checks_PurchaseId" ON "Checks" ("PurchaseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Checks_SaleId" ON "Checks" ("SaleId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Checks_SupplierId" ON "Checks" ("SupplierId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Checks_UserId" ON "Checks" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_CostCenters_CompanyId" ON "CostCenters" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_CostMethodSettings_CompanyId" ON "CostMethodSettings" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Currencies_CompanyId" ON "Currencies" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Customers_CompanyId" ON "Customers" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Customers_CreatedById" ON "Customers" ("CreatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Customers_UpdatedById" ON "Customers" ("UpdatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_EmailSettings_CompanyId" ON "EmailSettings" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Expenses_CompanyId" ON "Expenses" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Expenses_CostCenterId" ON "Expenses" ("CostCenterId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Expenses_CreatedById" ON "Expenses" ("CreatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Expenses_UpdatedById" ON "Expenses" ("UpdatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Expenses_UserId" ON "Expenses" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_InstallmentPayments_CompanyId" ON "InstallmentPayments" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_InstallmentPayments_InstallmentId" ON "InstallmentPayments" ("InstallmentId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Installments_CompanyId" ON "Installments" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Installments_SaleId" ON "Installments" ("SaleId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Installments_UserId" ON "Installments" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_MonthlyBudgets_CompanyId" ON "MonthlyBudgets" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_MonthlyBudgets_GeneratedById" ON "MonthlyBudgets" ("GeneratedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE UNIQUE INDEX "IX_MonthlyBudgets_Year_Month" ON "MonthlyBudgets" ("Year", "Month");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Notifications_CompanyId" ON "Notifications" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Notifications_UserId" ON "Notifications" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PaymentRecords_CompanyId" ON "PaymentRecords" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PaymentRecords_CustomerId" ON "PaymentRecords" ("CustomerId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PaymentRecords_SupplierId" ON "PaymentRecords" ("SupplierId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PaymentRecords_UserId" ON "PaymentRecords" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE UNIQUE INDEX "IX_Products_Barcode" ON "Products" ("Barcode");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Products_CategoryId" ON "Products" ("CategoryId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Products_CompanyId" ON "Products" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Products_CreatedById" ON "Products" ("CreatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Products_DefaultWarehouseId" ON "Products" ("DefaultWarehouseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Products_UpdatedById" ON "Products" ("UpdatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseItems_CompanyId" ON "PurchaseItems" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseItems_ProductId" ON "PurchaseItems" ("ProductId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseItems_PurchaseId" ON "PurchaseItems" ("PurchaseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseOrderItems_CompanyId" ON "PurchaseOrderItems" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseOrderItems_ProductId" ON "PurchaseOrderItems" ("ProductId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseOrderItems_PurchaseOrderId" ON "PurchaseOrderItems" ("PurchaseOrderId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseOrders_CompanyId" ON "PurchaseOrders" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseOrders_ConvertedPurchaseId" ON "PurchaseOrders" ("ConvertedPurchaseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseOrders_SupplierId" ON "PurchaseOrders" ("SupplierId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseOrders_UserId" ON "PurchaseOrders" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseReturnItems_CompanyId" ON "PurchaseReturnItems" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseReturnItems_ProductId" ON "PurchaseReturnItems" ("ProductId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseReturnItems_PurchaseReturnId" ON "PurchaseReturnItems" ("PurchaseReturnId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseReturns_CompanyId" ON "PurchaseReturns" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseReturns_PurchaseId" ON "PurchaseReturns" ("PurchaseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_PurchaseReturns_UserId" ON "PurchaseReturns" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Purchases_CompanyId" ON "Purchases" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Purchases_CostCenterId" ON "Purchases" ("CostCenterId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Purchases_CreatedById" ON "Purchases" ("CreatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Purchases_CurrencyId" ON "Purchases" ("CurrencyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Purchases_SupplierId" ON "Purchases" ("SupplierId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Purchases_UpdatedById" ON "Purchases" ("UpdatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Purchases_UserId" ON "Purchases" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Purchases_WarehouseId" ON "Purchases" ("WarehouseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SaleItems_CompanyId" ON "SaleItems" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SaleItems_ProductId" ON "SaleItems" ("ProductId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SaleItems_SaleId" ON "SaleItems" ("SaleId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SaleReturnItems_CompanyId" ON "SaleReturnItems" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SaleReturnItems_ProductId" ON "SaleReturnItems" ("ProductId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SaleReturnItems_SaleReturnId" ON "SaleReturnItems" ("SaleReturnId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SaleReturns_CompanyId" ON "SaleReturns" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SaleReturns_SaleId" ON "SaleReturns" ("SaleId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SaleReturns_UserId" ON "SaleReturns" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Sales_CompanyId" ON "Sales" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Sales_CostCenterId" ON "Sales" ("CostCenterId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Sales_CreatedById" ON "Sales" ("CreatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Sales_CurrencyId" ON "Sales" ("CurrencyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Sales_CustomerId" ON "Sales" ("CustomerId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Sales_UpdatedById" ON "Sales" ("UpdatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Sales_UserId" ON "Sales" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Sales_WarehouseId" ON "Sales" ("WarehouseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SalesQuotationItems_CompanyId" ON "SalesQuotationItems" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SalesQuotationItems_ProductId" ON "SalesQuotationItems" ("ProductId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SalesQuotationItems_SalesQuotationId" ON "SalesQuotationItems" ("SalesQuotationId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SalesQuotations_CompanyId" ON "SalesQuotations" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SalesQuotations_ConvertedSaleId" ON "SalesQuotations" ("ConvertedSaleId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SalesQuotations_CustomerId" ON "SalesQuotations" ("CustomerId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_SalesQuotations_UserId" ON "SalesQuotations" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_StockMovements_CompanyId" ON "StockMovements" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_StockMovements_FromWarehouseId" ON "StockMovements" ("FromWarehouseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_StockMovements_ProductId" ON "StockMovements" ("ProductId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_StockMovements_ToWarehouseId" ON "StockMovements" ("ToWarehouseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_StockMovements_UserId" ON "StockMovements" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Suppliers_CompanyId" ON "Suppliers" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Suppliers_CreatedById" ON "Suppliers" ("CreatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Suppliers_UpdatedById" ON "Suppliers" ("UpdatedById");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Transactions_CompanyId" ON "Transactions" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Transactions_TreasuryId" ON "Transactions" ("TreasuryId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Transactions_UserId" ON "Transactions" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Treasuries_CompanyId" ON "Treasuries" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_UserPermissions_CompanyId" ON "UserPermissions" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE UNIQUE INDEX "IX_UserPermissions_UserId" ON "UserPermissions" ("UserId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Users_CompanyId" ON "Users" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE UNIQUE INDEX "IX_Users_Email" ON "Users" ("Email");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_Warehouses_CompanyId" ON "Warehouses" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_WarehouseStocks_CompanyId" ON "WarehouseStocks" ("CompanyId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE UNIQUE INDEX "IX_WarehouseStocks_ProductId_WarehouseId" ON "WarehouseStocks" ("ProductId", "WarehouseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX "IX_WarehouseStocks_WarehouseId" ON "WarehouseStocks" ("WarehouseId");
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "Companies" AS "c")
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (8ms) [Parameters=[@p0='?', @p1='?', @p2='?' (DbType = DateTime), @p3='?' (Size = 3), @p4='?' (Size = 4), @p5='?', @p6='?' (DbType = Boolean), @p7='?' (DbType = Boolean), @p8='?' (Size = 15), @p9='?' (Size = 17), @p10='?', @p11='?', @p12='?' (DbType = Decimal)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Companies" ("Address", "Code", "CreatedAt", "Currency", "CurrencyAr", "Email", "EnableVat", "IsActive", "Name", "NameAr", "Phone", "TaxNumber", "VatRate")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "Users" AS "u")
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (DbType = DateTime), @p2='?' (Size = 17), @p3='?' (DbType = Boolean), @p4='?' (DbType = Boolean), @p5='?' (Size = 2), @p6='?' (Size = 5), @p7='?' (Size = 60), @p8='?' (Size = 5), @p9='?' (Size = 5)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Users" ("CompanyId", "CreatedAt", "Email", "IsActive", "IsHost", "Language", "Name", "Password", "Role", "Theme")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Boolean), @p1='?' (DbType = Boolean), @p2='?' (DbType = Boolean), @p3='?' (DbType = Boolean), @p4='?' (DbType = Boolean), @p5='?' (DbType = Boolean), @p6='?' (DbType = Boolean), @p7='?' (DbType = Boolean), @p8='?' (DbType = Boolean), @p9='?' (DbType = Boolean), @p10='?' (DbType = Boolean), @p11='?' (DbType = Boolean), @p12='?' (DbType = Boolean), @p13='?' (DbType = Boolean), @p14='?' (DbType = Int32), @p15='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "UserPermissions" ("CanAuditLog", "CanCustomers", "CanExpenses", "CanExport", "CanInventory", "CanPayments", "CanPrices", "CanPurchases", "CanReports", "CanSales", "CanSettings", "CanSuppliers", "CanTreasury", "CanUsers", "CompanyId", "UserId")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "Treasuries" AS "t")
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Decimal), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime), @p3='?' (Size = 13), @p4='?' (Size = 16)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Treasuries" ("Balance", "CompanyId", "CreatedAt", "Name", "NameAr")
+      VALUES (@p0, @p1, @p2, @p3, @p4)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "Warehouses" AS "w")
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (DbType = Boolean), @p2='?' (Size = 2), @p3='?' (Size = 14), @p4='?' (Size = 14)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Warehouses" ("CompanyId", "IsActive", "Location", "Name", "NameAr")
+      VALUES (@p0, @p1, @p2, @p3, @p4)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM "Categories" AS "c"
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?', @p2='?' (Size = 11), @p3='?' (Size = 10)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Categories" ("CompanyId", "Description", "Name", "NameAr")
+      VALUES (@p0, @p1, @p2, @p3)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?', @p2='?' (Size = 4), @p3='?' (Size = 5)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Categories" ("CompanyId", "Description", "Name", "NameAr")
+      VALUES (@p0, @p1, @p2, @p3)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?', @p2='?' (Size = 9), @p3='?' (Size = 4)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Categories" ("CompanyId", "Description", "Name", "NameAr")
+      VALUES (@p0, @p1, @p2, @p3)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 10), @p11='?' (Size = 8), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 5), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 6), @p11='?' (Size = 6), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 5), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 10), @p11='?' (Size = 6), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 5), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 8), @p11='?' (Size = 9), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 3), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 11), @p11='?' (Size = 7), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 5), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 9), @p11='?' (Size = 9), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 3), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 11), @p11='?' (Size = 4), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 5), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 12), @p11='?' (Size = 9), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 5), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 9), @p11='?' (Size = 6), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 5), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 8), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Decimal), @p4='?' (DbType = DateTime), @p5='?' (DbType = Int32), @p6='?' (DbType = Decimal), @p7='?' (DbType = Int32), @p8='?', @p9='?' (DbType = Int32), @p10='?' (Size = 11), @p11='?' (Size = 8), @p12='?' (DbType = Int32), @p13='?' (DbType = Decimal), @p14='?', @p15='?' (Size = 5), @p16='?' (DbType = DateTime), @p17='?' (DbType = Int32), @p18='?' (DbType = DateTime), @p19='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("Barcode", "CategoryId", "CompanyId", "CostPrice", "CreatedAt", "CreatedById", "CurrentStock", "DefaultWarehouseId", "Image", "LowStockAlert", "Name", "NameAr", "ReorderPoint", "SellingPrice", "SerialNumber", "Unit", "UpdatedAt", "UpdatedById", "WarrantyEnd", "WarrantyStart")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 5), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime), @p3='?' (DbType = Int32), @p4='?' (Size = 15), @p5='?' (Size = 10), @p6='?' (Size = 11), @p7='?' (DbType = Decimal), @p8='?' (DbType = DateTime), @p9='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Customers" ("Address", "CompanyId", "CreatedAt", "CreatedById", "Email", "Name", "Phone", "TotalPurchases", "UpdatedAt", "UpdatedById")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 10), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime), @p3='?' (DbType = Int32), @p4='?' (Size = 19), @p5='?' (Size = 11), @p6='?' (Size = 11), @p7='?' (DbType = Decimal), @p8='?' (DbType = DateTime), @p9='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Customers" ("Address", "CompanyId", "CreatedAt", "CreatedById", "Email", "Name", "Phone", "TotalPurchases", "UpdatedAt", "UpdatedById")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 4), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime), @p3='?' (DbType = Int32), @p4='?' (Size = 16), @p5='?' (Size = 10), @p6='?' (Size = 11), @p7='?' (DbType = Decimal), @p8='?' (DbType = DateTime), @p9='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Customers" ("Address", "CompanyId", "CreatedAt", "CreatedById", "Email", "Name", "Phone", "TotalPurchases", "UpdatedAt", "UpdatedById")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 5), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime), @p3='?' (DbType = Int32), @p4='?' (Size = 18), @p5='?' (Size = 11), @p6='?' (Size = 11), @p7='?' (DbType = Decimal), @p8='?' (DbType = DateTime), @p9='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Customers" ("Address", "CompanyId", "CreatedAt", "CreatedById", "Email", "Name", "Phone", "TotalPurchases", "UpdatedAt", "UpdatedById")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 5), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime), @p3='?' (DbType = Int32), @p4='?' (Size = 16), @p5='?' (Size = 12), @p6='?' (Size = 11), @p7='?' (DbType = Decimal), @p8='?' (DbType = DateTime), @p9='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Customers" ("Address", "CompanyId", "CreatedAt", "CreatedById", "Email", "Name", "Phone", "TotalPurchases", "UpdatedAt", "UpdatedById")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 5), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime), @p3='?' (DbType = Int32), @p4='?' (Size = 17), @p5='?' (Size = 16), @p6='?' (Size = 11), @p7='?' (DbType = Decimal), @p8='?' (DbType = DateTime), @p9='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Suppliers" ("Address", "CompanyId", "CreatedAt", "CreatedById", "Email", "Name", "Phone", "TotalSales", "UpdatedAt", "UpdatedById")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 10), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime), @p3='?' (DbType = Int32), @p4='?' (Size = 22), @p5='?' (Size = 14), @p6='?' (Size = 11), @p7='?' (DbType = Decimal), @p8='?' (DbType = DateTime), @p9='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Suppliers" ("Address", "CompanyId", "CreatedAt", "CreatedById", "Email", "Name", "Phone", "TotalSales", "UpdatedAt", "UpdatedById")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 4), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime), @p3='?' (DbType = Int32), @p4='?' (Size = 22), @p5='?' (Size = 14), @p6='?' (Size = 11), @p7='?' (DbType = Decimal), @p8='?' (DbType = DateTime), @p9='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Suppliers" ("Address", "CompanyId", "CreatedAt", "CreatedById", "Email", "Name", "Phone", "TotalSales", "UpdatedAt", "UpdatedById")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?', @p2='?' (DbType = Boolean), @p3='?' (Size = 7), @p4='?' (Size = 3)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "CostCenters" ("CompanyId", "Description", "IsActive", "Name", "NameAr")
+      VALUES (@p0, @p1, @p2, @p3, @p4)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "CostMethodSettings" ("CompanyId", "Method")
+      VALUES (@p0, @p1)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 3), @p1='?' (DbType = Int32), @p2='?' (DbType = Decimal), @p3='?' (DbType = Boolean), @p4='?' (DbType = Boolean), @p5='?' (Size = 9), @p6='?' (Size = 12), @p7='?' (Size = 1)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Currencies" ("Code", "CompanyId", "ExchangeRate", "IsActive", "IsDefault", "Name", "NameAr", "Symbol")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 3), @p1='?' (DbType = Int32), @p2='?' (DbType = Decimal), @p3='?' (DbType = Boolean), @p4='?' (DbType = Boolean), @p5='?' (Size = 14), @p6='?' (Size = 9), @p7='?' (Size = 3)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Currencies" ("Code", "CompanyId", "ExchangeRate", "IsActive", "IsDefault", "Name", "NameAr", "Symbol")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7)
+      RETURNING "Id";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?', @p2='?', @p3='?' (DbType = Boolean), @p4='?', @p5='?' (DbType = Int32), @p6='?' (Size = 14), @p7='?', @p8='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "EmailSettings" ("CompanyId", "FromEmail", "FromName", "IsActive", "SmtpPassword", "SmtpPort", "SmtpServer", "SmtpUsername", "UseSsl")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)
+      RETURNING "Id";
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Accounting system\project\AccountingSystem

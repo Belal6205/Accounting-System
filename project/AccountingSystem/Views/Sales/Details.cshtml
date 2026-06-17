@@ -1,0 +1,56 @@
+@model AccountingSystem.Models.Sale
+@{
+    var L = ViewBag.Lang;
+}
+<div class="page-header">
+    <h4>@L.T("Invoice") #@Model.InvoiceNumber</h4>
+    <div>
+        <button class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> @L.T("Print")</button>
+        <a href="/Returns/SaleReturn/@Model.Id" class="btn btn-outline-danger btn-sm"><i class="bi bi-arrow-return-left"></i> @L.T("SaleReturn")</a>
+        <a href="/Sales" class="btn btn-outline-primary btn-sm"><i class="bi bi-list"></i> @L.T("Sales")</a>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <strong>@L.T("Invoice") #:</strong> @Model.InvoiceNumber<br />
+                <strong>@L.T("Date"):</strong> @Model.Date.ToString("yyyy-MM-dd HH:mm")<br />
+                <strong>@L.T("PaymentType"):</strong> @Model.PaymentType<br />
+                @if (Model.DueDate != null) { <strong>@L.T("DueDate"):</strong> @Model.DueDate?.ToString("yyyy-MM-dd")<br /> }
+            </div>
+            <div class="col-md-6">
+                <strong>@L.T("Customer"):</strong> @(Model.Customer?.Name ?? "-")<br />
+                <strong>@L.T("Phone"):</strong> @(Model.Customer?.Phone ?? "-")<br />
+                <strong>@L.T("Status"):</strong> <span class="badge @(Model.Status=="Active"?"bg-success":"bg-danger")">@L.T(Model.Status)</span>
+            </div>
+        </div>
+        <div class="table-container mb-3">
+            <table class="table table-bordered">
+                <thead><tr><th>#</th><th>@L.T("Product")</th><th>@L.T("Price")</th><th>@L.T("Quantity")</th><th>@L.T("Total")</th></tr></thead>
+                <tbody>
+                    @{ int i = 1; }
+                    @foreach (var item in Model.Items!)
+                    {
+                        <tr>
+                            <td>@(i++)</td>
+                            <td>@(L.IsArabic() ? item.Product?.NameAr : item.Product?.Name)</td>
+                            <td>@string.Format("{0:N2}", item.Price)</td>
+                            <td>@item.Quantity</td>
+                            <td>@string.Format("{0:N2}", item.Total)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("Total")</strong></td><td>@string.Format("{0:N2}", Model.Total)</td></tr>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("Discount")</strong></td><td>@string.Format("{0:N2}", Model.Discount)</td></tr>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("Tax")</strong></td><td>@string.Format("{0:N2}", Model.Tax)</td></tr>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("GrandTotal")</strong></td><td><strong>@string.Format("{0:N2}", Model.GrandTotal)</strong></td></tr>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("Paid")</strong></td><td>@string.Format("{0:N2}", Model.PaidAmount)</td></tr>
+                    <tr><td colspan="4" class="text-start"><strong>@L.T("Remaining")</strong></td><td class="text-danger">@string.Format("{0:N2}", Model.RemainingAmount)</td></tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="text-muted"><small>@L.T("CreatedBy"): @(Model.User?.Name ?? "-")</small></p>
+    </div>
+</div>

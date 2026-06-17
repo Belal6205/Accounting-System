@@ -1,0 +1,60 @@
+@model List<AccountingSystem.Models.CostCenter>
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("CostCenters")</h4>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> @L.T("Add")</button>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>@L.T("Name") (EN)</th><th>@L.T("Name") (AR)</th><th>@L.T("Description")</th><th>@L.T("Actions")</th></tr></thead>
+            <tbody>
+                @foreach (var cc in Model)
+                {
+                    <tr>
+                        <td>@cc.Name</td>
+                        <td>@cc.NameAr</td>
+                        <td>@(cc.Description ?? "-")</td>
+                        <td class="table-actions">
+                            <button class="btn btn-sm btn-outline-primary" onclick="editCC(@cc.Id,'@cc.Name','@cc.NameAr','@(cc.Description??"")')"><i class="bi bi-pencil"></i></button>
+                            <form method="post" action="/CostCenters/Delete/@cc.Id" style="display:inline" onsubmit="return confirm('@L.T("AreYouSure")')"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="/CostCenters/Create">
+        <div class="modal-header"><h5>@L.T("Add")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <div class="mb-3"><label>@L.T("Name") (EN)</label><input name="Name" class="form-control" required /></div>
+            <div class="mb-3"><label>@L.T("Name") (AR)</label><input name="NameAr" class="form-control" /></div>
+            <div class="mb-3"><label>@L.T("Description")</label><textarea name="Description" class="form-control" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Save")</button></div>
+    </form>
+</div></div></div>
+
+<div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="/CostCenters/Edit">
+        <div class="modal-header"><h5>@L.T("Edit")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <input type="hidden" name="Id" id="editId" />
+            <div class="mb-3"><label>@L.T("Name") (EN)</label><input name="Name" id="editName" class="form-control" required /></div>
+            <div class="mb-3"><label>@L.T("Name") (AR)</label><input name="NameAr" id="editNameAr" class="form-control" /></div>
+            <div class="mb-3"><label>@L.T("Description")</label><textarea name="Description" id="editDesc" class="form-control" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Save")</button></div>
+    </form>
+</div></div></div>
+
+<script>
+function editCC(id, name, nameAr, desc) {
+    document.getElementById('editId').value = id; document.getElementById('editName').value = name;
+    document.getElementById('editNameAr').value = nameAr; document.getElementById('editDesc').value = desc;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>

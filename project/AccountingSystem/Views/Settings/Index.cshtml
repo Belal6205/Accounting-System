@@ -1,0 +1,134 @@
+@{
+    var L = ViewBag.Lang;
+    var company = ViewBag.Company as AccountingSystem.Models.Company;
+    var backup = ViewBag.Backup as AccountingSystem.Models.BackupSetting;
+    var costMethod = ViewBag.CostMethod as AccountingSystem.Models.CostMethodSetting;
+}
+<div class="page-header">
+    <h4>@L.T("Settings")</h4>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-building"></i> @L.T("CompanyInfo")</div>
+            <div class="card-body">
+                <form method="post" action="/Settings/SaveCompany">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("Name") (EN)</label>
+                            <input name="Name" value="@company?.Name" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("Name") (AR)</label>
+                            <input name="NameAr" value="@company?.NameAr" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("Phone")</label>
+                            <input name="Phone" value="@company?.Phone" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("Email")</label>
+                            <input name="Email" value="@company?.Email" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("Address")</label>
+                            <input name="Address" value="@company?.Address" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("TaxNumber")</label>
+                            <input name="TaxNumber" value="@company?.TaxNumber" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("Currency") (EN)</label>
+                            <input name="Currency" value="@company?.Currency" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("Currency") (AR)</label>
+                            <input name="CurrencyAr" value="@company?.CurrencyAr" class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @L.T("Save")</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-cloud-arrow-up"></i> @L.T("Backup")</div>
+            <div class="card-body">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Success"]</div>
+                }
+                <form method="post" action="/Settings/SaveBackup" class="mb-3">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input name="AutoBackup" value="true" type="checkbox" class="form-check-input" id="autoBackup" checked="@(backup?.AutoBackup??false)" />
+                                <label class="form-check-label" for="autoBackup">@L.T("AutoBackup")</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("Frequency")</label>
+                            <select name="Frequency" class="form-select">
+                                <option value="Daily" selected="@(backup?.Frequency=="Daily")">@L.T("Daily")</option>
+                                <option value="Weekly" selected="@(backup?.Frequency=="Weekly")">@L.T("Weekly")</option>
+                                <option value="Monthly" selected="@(backup?.Frequency=="Monthly")">@L.T("Monthly")</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @L.T("Save")</button>
+                        </div>
+                    </div>
+                </form>
+                <hr />
+                <form method="post" action="/Settings/CreateBackup">
+                    <button type="submit" class="btn btn-success w-100 mb-3"><i class="bi bi-cloud-arrow-up"></i> @L.T("Backup") @L.T("Create")</button>
+                </form>
+                <div id="backupList"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-calculator"></i> @L.T("CostMethod")</div>
+            <div class="card-body">
+                <form method="post" action="/Settings/SaveCostMethod">
+                    <div class="mb-3">
+                        <label class="form-label">@L.T("CostMethod")</label>
+                        <select name="method" class="form-select">
+                            <option value="FIFO" selected="@(costMethod?.Method=="FIFO")">FIFO (@L.T("FIFO"))</option>
+                            <option value="LIFO" selected="@(costMethod?.Method=="LIFO")">LIFO (@L.T("LIFO"))</option>
+                            <option value="Average" selected="@(costMethod?.Method=="Average")">@L.T("Average")</option>
+                        </select>
+                        <small class="text-muted">@L.T("COGS")</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @L.T("Save")</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function loadBackups() {
+    fetch('/Settings/ListBackups').then(r=>r.json()).then(data=>{
+        var html = '<h6>@L.T("Backup") @L.T("List"):</h6><div class="list-group">';
+        data.forEach(function(f) {
+            html += '<div class="list-group-item d-flex justify-content-between align-items-center">' +
+                '<div><strong>' + f.name + '</strong><br/><small class="text-muted">' + f.date + ' - ' + f.size + '</small></div>' +
+                '<form method="post" action="/Settings/RestoreBackup" style="display:inline" onsubmit="return confirm(\'@L.T("AreYouSure")\')">' +
+                '<input type="hidden" name="fileName" value="' + f.name + '" />' +
+                '<button type="submit" class="btn btn-sm btn-outline-warning"><i class="bi bi-arrow-clockwise"></i> @L.T("Restore")</button></form></div>';
+        });
+        html += '</div>';
+        document.getElementById('backupList').innerHTML = html;
+    });
+}
+loadBackups();
+</script>
+}

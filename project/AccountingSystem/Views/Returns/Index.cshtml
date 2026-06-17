@@ -1,0 +1,55 @@
+@{
+    var L = ViewBag.Lang;
+}
+<div class="page-header">
+    <h4>@L.T("Returns")</h4>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><span class="text-danger"><i class="bi bi-arrow-return-left"></i> @L.T("SaleReturn")</span></div>
+            <div class="card-body p-0">
+                <div class="table-container">
+                    <table class="table table-striped mb-0">
+                        <thead><tr><th>@L.T("Invoice")</th><th>@L.T("Date")</th><th>@L.T("Total")</th><th>@L.T("Reason")</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in ViewBag.SaleReturns)
+                            {
+                                <tr>
+                                    <td>@r.Sale?.InvoiceNumber</td>
+                                    <td>@r.Date.ToString("yyyy-MM-dd")</td>
+                                    <td>@string.Format("{0:N2}", r.Total)</td>
+                                    <td>@(r.Reason ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><span class="text-warning"><i class="bi bi-arrow-return-right"></i> @L.T("PurchaseReturn")</span></div>
+            <div class="card-body p-0">
+                <div class="table-container">
+                    <table class="table table-striped mb-0">
+                        <thead><tr><th>@L.T("Invoice")</th><th>@L.T("Date")</th><th>@L.T("Total")</th><th>@L.T("Reason")</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in ViewBag.PurchaseReturns)
+                            {
+                                <tr>
+                                    <td>@r.Purchase?.InvoiceNumber</td>
+                                    <td>@r.Date.ToString("yyyy-MM-dd")</td>
+                                    <td>@string.Format("{0:N2}", r.Total)</td>
+                                    <td>@(r.Reason ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,61 @@
+@model PagedList<Product>
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("Products")</h4>
+    <div>
+        <a href="/Reports/ExportExcel?type=products" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel"></i> @L.T("Excel")</a>
+        <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#importModal"><i class="bi bi-upload"></i> @L.T("Import")</button>
+        <a href="/Products/Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> @L.T("Add")</a>
+    </div>
+</div>
+<form method="get" class="mb-2">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control" placeholder="@L.T("Search")..." value="@Model.Search" />
+        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+    </div>
+</form>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>@L.T("Barcode")</th><th>@L.T("Name")</th><th>@L.T("Category")</th><th>@L.T("Price")</th><th>@L.T("Cost")</th><th>@L.T("Stock")</th><th>@L.T("Actions")</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model.Items)
+                {
+                    <tr>
+                        <td>@(p.Barcode ?? "-")</td>
+                        <td>@(L.IsArabic() ? p.NameAr : p.Name)</td>
+                        <td>@(p.Category?.Name ?? "-")</td>
+                        <td>@p.SellingPrice.ToString("N2")</td>
+                        <td>@p.CostPrice.ToString("N2")</td>
+                        <td><span class="badge @(p.CurrentStock <= p.LowStockAlert ? "bg-danger" : "bg-success")">@p.CurrentStock</span></td>
+                        <td class="table-actions">
+                            <a href="/Products/Edit/@p.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            <form method="post" action="/Products/Delete/@p.Id" style="display:inline" onsubmit="return confirm('@L.T("AreYouSure")')"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@{ var qs = !string.IsNullOrEmpty(Model.Search) ? "&search=" + Model.Search : ""; }
+<nav class="mt-2"><ul class="pagination pagination-sm justify-content-center">
+    @if (Model.HasPrev) { <li class="page-item"><a class="page-link" href="?page=1@qs">@L.T("First")</a></li><li class="page-item"><a class="page-link" href="?page=@(Model.Page-1)@qs">@L.T("Prev")</a></li> }
+    <li class="page-item disabled"><span class="page-link">@Model.Page / @Model.TotalPages</span></li>
+    @if (Model.HasNext) { <li class="page-item"><a class="page-link" href="?page=@(Model.Page+1)@qs">@L.T("Next")</a></li><li class="page-item"><a class="page-link" href="?page=@Model.TotalPages@qs">@L.T("Last")</a></li> }
+</ul></nav>
+
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="/Products/BulkImport" enctype="multipart/form-data">
+                <div class="modal-header"><h5>@L.T("Import") @L.T("Products")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <p class="text-muted">@L.T("CSV format"): Name,NameAr,Category,Barcode,SellingPrice,CostPrice,Stock</p>
+                    <input type="file" name="file" class="form-control" accept=".csv" required />
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button><button type="submit" class="btn btn-primary">@L.T("Import")</button></div>
+            </form>
+        </div>
+    </div>
+</div>

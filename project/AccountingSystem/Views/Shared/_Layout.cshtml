@@ -1,0 +1,551 @@
+@{
+    var lang = Context.Request.Cookies["lang"] ?? "ar";
+    var dir = lang == "ar" ? "rtl" : "ltr";
+    var theme = Context.Request.Cookies["theme"] ?? "light";
+    var userName = Context.Session.GetString("UserName") ?? "";
+    var userRole = Context.Session.GetString("UserRole") ?? "";
+    bool loggedIn = Context.Session.GetInt32("UserId") != null;
+    string area = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="@lang" dir="@dir" data-theme="@theme">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewBag.Lang?.Get("AppName") ?? "Accounting System")</title>
+    <link rel="icon" type="image/png" href="~/app-icon.png" />
+    <link rel="apple-touch-icon" href="~/app-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+<link href="~/css/design-tokens.css" rel="stylesheet" />
+<link href="~/css/base.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" />
+    @if (dir == "rtl")
+    {
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+    }
+</head>
+<body>
+    @if (loggedIn)
+    {
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="/"><img src="~/app-icon.png" alt="Logo" style="height:32px;vertical-align:middle;margin-right:8px;border-radius:6px" /> @(ViewBag.Lang?.Get("AppName") ?? "Accounting System")</a>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Home" ? "active" : "")" href="/">
+                        <i class="bi bi-speedometer2"></i> @(ViewBag.Lang?.Get("Dashboard") ?? "Dashboard")
+                    </a>
+                </li>
+                <li class="sidebar-section-title">@(ViewBag.Lang?.Get("Sales") ?? "Sales")</li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Sales" ? "active" : "")" href="/Sales">
+                        <i class="bi bi-cart3"></i> @(ViewBag.Lang?.Get("Sales") ?? "Sales")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "SalesQuotations" ? "active" : "")" href="/SalesQuotations">
+                        <i class="bi bi-file-text"></i> @(ViewBag.Lang?.Get("Quotations") ?? "Quotations")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Purchases" ? "active" : "")" href="/Purchases">
+                        <i class="bi bi-truck"></i> @(ViewBag.Lang?.Get("Purchases") ?? "Purchases")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "PurchaseOrders" ? "active" : "")" href="/PurchaseOrders">
+                        <i class="bi bi-file-earmark"></i> @(ViewBag.Lang?.Get("PurchaseOrders") ?? "Purchase Orders")
+                    </a>
+                </li>
+                <li class="sidebar-section-title">@(ViewBag.Lang?.Get("Inventory") ?? "Inventory")</li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Products" ? "active" : "")" href="/Products">
+                        <i class="bi bi-box"></i> @(ViewBag.Lang?.Get("Products") ?? "Products")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Categories" ? "active" : "")" href="/Categories">
+                        <i class="bi bi-tags"></i> @(ViewBag.Lang?.Get("Categories") ?? "Categories")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Warehouses" && action != "Movements" && action != "Transfer" ? "active" : "")" href="/Warehouses">
+                        <i class="bi bi-buildings"></i> @(ViewBag.Lang?.Get("Warehouses") ?? "Warehouses")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Warehouses" && action == "Transfer" ? "active" : "")" href="/Warehouses/Transfer">
+                        <i class="bi bi-arrow-left-right"></i> @(ViewBag.Lang?.Get("Transfer") ?? "Transfer")
+                    </a>
+                </li>
+                <li class="sidebar-section-title">@(ViewBag.Lang?.Get("Customers") ?? "CRM")</li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Customers" ? "active" : "")" href="/Customers">
+                        <i class="bi bi-people"></i> @(ViewBag.Lang?.Get("Customers") ?? "Customers")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Suppliers" ? "active" : "")" href="/Suppliers">
+                        <i class="bi bi-person-badge"></i> @(ViewBag.Lang?.Get("Suppliers") ?? "Suppliers")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Smart" && action == "CustomerAnalysis" ? "active" : "")" href="/Smart/CustomerAnalysis">
+                        <i class="bi bi-graph-up-arrow"></i> @(ViewBag.Lang?.Get("Analysis") ?? "Analysis")
+                    </a>
+                </li>
+                <li class="sidebar-section-title">@(ViewBag.Lang?.Get("Treasury") ?? "Financial")</li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Treasury" ? "active" : "")" href="/Treasury">
+                        <i class="bi bi-wallet2"></i> @(ViewBag.Lang?.Get("Treasury") ?? "Treasury")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Checks" ? "active" : "")" href="/Checks">
+                        <i class="bi bi-journal-text"></i> @(ViewBag.Lang?.Get("Checks") ?? "Checks")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Expenses" ? "active" : "")" href="/Expenses">
+                        <i class="bi bi-receipt"></i> @(ViewBag.Lang?.Get("Expenses") ?? "Expenses")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Payments" ? "active" : "")" href="/Payments">
+                        <i class="bi bi-cash-stack"></i> @(ViewBag.Lang?.Get("Payments") ?? "Payments")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Installments" ? "active" : "")" href="/Installments">
+                        <i class="bi bi-calculator"></i> @(ViewBag.Lang?.Get("Installments") ?? "Installments")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Returns" ? "active" : "")" href="/Returns">
+                        <i class="bi bi-arrow-return-left"></i> @(ViewBag.Lang?.Get("Returns") ?? "Returns")
+                    </a>
+                </li>
+                <li class="sidebar-section-title">@(ViewBag.Lang?.Get("Reports") ?? "Reports")</li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Reports" && action == "Index" ? "active" : "")" href="/Reports">
+                        <i class="bi bi-graph-up"></i> @(ViewBag.Lang?.Get("Reports") ?? "Reports")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Reports" && action == "CustomerDebts" ? "active" : "")" href="/Reports/CustomerDebts">
+                        <i class="bi bi-people"></i> @(ViewBag.Lang?.Get("CustomerDebts") ?? "Customer Debts")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Reports" && action == "SupplierPayables" ? "active" : "")" href="/Reports/SupplierPayables">
+                        <i class="bi bi-truck"></i> @(ViewBag.Lang?.Get("SupplierPayables") ?? "Supplier Payables")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Reports" && action == "TreasuryCashFlow" ? "active" : "")" href="/Reports/TreasuryCashFlow">
+                        <i class="bi bi-wallet2"></i> @(ViewBag.Lang?.Get("TreasuryCashFlow") ?? "Treasury Cash Flow")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Reports" && action == "ProfitLoss" ? "active" : "")" href="/Reports/ProfitLoss">
+                        <i class="bi bi-bar-chart"></i> @(ViewBag.Lang?.Get("ProfitLoss") ?? "Profit & Loss")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Reports" && action == "BalanceSheet" ? "active" : "")" href="/Reports/BalanceSheet">
+                        <i class="bi bi-journal-text"></i> @(ViewBag.Lang?.Get("BalanceSheet") ?? "Balance Sheet")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Reports" && action == "DebtAging" ? "active" : "")" href="/Reports/DebtAging">
+                        <i class="bi bi-clock-history"></i> @(ViewBag.Lang?.Get("DebtAging") ?? "Debt Aging")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Reports" && action == "MonthlyBudgets" ? "active" : "")" href="/Reports/MonthlyBudgets">
+                        <i class="bi bi-calendar-check"></i> @(ViewBag.Lang?.Get("MonthlyBudgets") ?? "Monthly Budgets")
+                    </a>
+                </li>
+                <li class="sidebar-section-title">@(ViewBag.Lang?.Get("Smart") ?? "Smart")</li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Smart" && action == "Index" ? "active" : "")" href="/Smart">
+                        <i class="bi bi-robot"></i> @(ViewBag.Lang?.Get("SmartFeatures") ?? "Smart Features")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Smart" && action == "SuggestPurchase" ? "active" : "")" href="/Smart/SuggestPurchase">
+                        <i class="bi bi-cart-plus"></i> @(ViewBag.Lang?.Get("PurchaseSuggest") ?? "Purchase Suggestion")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Smart" && action == "Predictions" ? "active" : "")" href="/Smart/Predictions">
+                        <i class="bi bi-graph-up-arrow"></i> @(ViewBag.Lang?.Get("Analysis") ?? "AI Predictions")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Smart" && action == "CashFlow" ? "active" : "")" href="/Smart/CashFlow">
+                        <i class="bi bi-cash-coin"></i> @(ViewBag.Lang?.Get("CashFlowPrediction") ?? "Cash Flow")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Smart" && action == "CreditRisk" ? "active" : "")" href="/Smart/CreditRisk">
+                        <i class="bi bi-shield-exclamation"></i> @(ViewBag.Lang?.Get("CreditRisk") ?? "Credit Risk")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Smart" && action == "Anomalies" ? "active" : "")" href="/Smart/Anomalies">
+                        <i class="bi bi-exclamation-triangle"></i> @(ViewBag.Lang?.Get("Anomalies") ?? "Anomalies")
+                    </a>
+                </li>
+                <li class="sidebar-section-title">@(ViewBag.Lang?.Get("Settings") ?? "Settings")</li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Currencies" ? "active" : "")" href="/Currencies">
+                        <i class="bi bi-currency-dollar"></i> @(ViewBag.Lang?.Get("Currencies") ?? "Currencies")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "CostCenters" ? "active" : "")" href="/CostCenters">
+                        <i class="bi bi-diagram-3"></i> @(ViewBag.Lang?.Get("CostCenters") ?? "Cost Centers")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Users" ? "active" : "")" href="/Users">
+                        <i class="bi bi-shield-lock"></i> @(ViewBag.Lang?.Get("Users") ?? "Users")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Settings" ? "active" : "")" href="/Settings">
+                        <i class="bi bi-gear"></i> @(ViewBag.Lang?.Get("Settings") ?? "Settings")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/Users/AuditLog">
+                        <i class="bi bi-journal-text"></i> @(ViewBag.Lang?.Get("AuditLog") ?? "Audit Log")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(area == "Home" && action == "Help" ? "active" : "")" href="/Home/Help">
+                        <i class="bi bi-question-circle"></i> @(ViewBag.Lang?.Get("Help") ?? "Help")
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="main-content">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <button class="btn btn-sm btn-outline-secondary d-md-none" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h5 class="mb-0 d-none d-md-block">@(ViewBag.Lang?.Get(ViewContext.RouteData.Values["controller"]?.ToString() ?? "") ?? ViewContext.RouteData.Values["controller"]?.ToString() ?? "")</h5>
+                </div>
+                <div class="topbar-right">
+                    <div class="dropdown position-relative" id="notifDropdown">
+                        <button class="btn btn-sm btn-outline-secondary position-relative" onclick="toggleNotifications()" id="notifBtn">
+                            <i class="bi bi-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" style="font-size:10px;display:none;">0</span>
+                        </button>
+                        <div class="dropdown-menu shadow-lg" id="notifMenu" style="width:350px;max-height:400px;overflow-y:auto;display:none;position:absolute;@(dir=="rtl"?"left":"right"):0;">
+                            <div class="dropdown-header d-flex justify-content-between">
+                                <strong>@(ViewBag.Lang?.Get("Notifications") ?? "Notifications")</strong>
+                                <a href="#" onclick="markAllRead();return false;" style="font-size:12px;">@(ViewBag.Lang?.Get("MarkAllRead") ?? "Mark all read")</a>
+                            </div>
+                            <div id="notifList"></div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <a href="/Home/SetLanguage?lang=ar" class="btn btn-sm @(lang=="ar"?"btn-primary":"btn-outline-secondary")">العربية</a>
+                        <a href="/Home/SetLanguage?lang=en" class="btn btn-sm @(lang=="en"?"btn-primary":"btn-outline-secondary")">English</a>
+                    </div>
+                    <a href="/Home/SetTheme?theme=@(theme=="light"?"dark":"light")" class="btn btn-sm btn-outline-secondary" title="@(ViewBag.Lang?.Get("Theme") ?? "Theme")">
+                        <i class="bi @(theme=="light"?"bi-moon-stars":"bi-sun")"></i>
+                    </a>
+                        <a href="/Home/Help" class="btn btn-sm btn-outline-secondary ms-2" title="Help"><i class="bi bi-question-circle"></i></a>
+                        <div class="dropdown">
+                          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> @userName
+                          </button>
+                          <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/Auth/ChangePassword"><i class="bi bi-key"></i> Change Password</a></li>
+                            <li><hr class="dropdown-divider"/></li>
+                            <li><a class="dropdown-item text-danger" href="/Auth/Logout"><i class="bi bi-box-arrow-right"></i> @(ViewBag.Lang?.Get("Logout") ?? "Logout")</a></li>
+                          </ul>
+                        </div>
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="toast-msg toast-success">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="toast-msg toast-error">@TempData["Error"]</div>
+            }
+
+            <div class="fade-in">
+                @RenderBody()
+            </div>
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        }
+        setTimeout(() => {
+            document.querySelectorAll('.toast-msg').forEach(el => {
+                setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.5s'; }, 3000);
+                setTimeout(() => { el.remove(); }, 3500);
+            });
+        }, 500);
+
+        // Notifications
+        function loadNotifications() {
+            fetch('/Notifications/Count').then(r=>r.json()).then(count=>{
+                const badge = document.getElementById('notifBadge');
+                if(count > 0) { badge.textContent = count; badge.style.display = 'inline'; }
+                else badge.style.display = 'none';
+            });
+        }
+        function toggleNotifications() {
+            const menu = document.getElementById('notifMenu');
+            if(menu.style.display === 'block') { menu.style.display = 'none'; return; }
+            menu.style.display = 'block';
+            fetch('/Notifications/GetNotifications').then(r=>r.json()).then(data=>{
+                const list = document.getElementById('notifList');
+                if(data.length === 0) {
+                    list.innerHTML = '<div class="dropdown-item text-muted text-center">@(ViewBag.Lang?.Get("NoNotifications") ?? "No notifications")</div>';
+                    return;
+                }
+                list.innerHTML = data.map(n => {
+                    const icons = { Warning: 'bi-exclamation-triangle text-warning', Danger: 'bi-x-circle text-danger', Info: 'bi-info-circle text-info', Success: 'bi-check-circle text-success' };
+                    const icon = icons[n.type] || 'bi-bell';
+                    return '<a class="dropdown-item" href="' + (n.link || '#') + '" onclick="markRead(' + n.id + ')">' +
+                        '<div class="d-flex align-items-center"><i class="bi ' + icon + ' me-2"></i>' +
+                        '<div><strong>' + n.title + '</strong><br/><small class="text-muted">' + n.message + '</small></div></div></a>';
+                }).join('');
+            });
+        }
+        function markRead(id) {
+            fetch('/Notifications/MarkRead/' + id, { method: 'POST' }).then(() => loadNotifications());
+        }
+        function markAllRead() {
+            fetch('/Notifications/MarkAllRead', { method: 'POST' }).then(() => { loadNotifications(); document.getElementById('notifMenu').style.display = 'none'; });
+        }
+        document.addEventListener('click', function(e) {
+            const dd = document.getElementById('notifDropdown');
+            if(dd && !dd.contains(e.target)) document.getElementById('notifMenu').style.display = 'none';
+        });
+        setInterval(loadNotifications, 30000);
+        loadNotifications();
+    </script>
+    @* Floating help widget *@
+    <style>
+        .help-float-btn {
+            position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 1040;
+            width: 48px; height: 48px; border-radius: 50%;
+            background: var(--bs-primary); color: #fff; border: none;
+            font-size: 1.3rem; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(var(--bs-primary-rgb), 0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .help-float-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(var(--bs-primary-rgb), 0.45);
+        }
+        .help-float-btn .bi-x-lg { display: none; }
+        .help-float-btn.active .bi-question-lg { display: none; }
+        .help-float-btn.active .bi-x-lg { display: inline; }
+        .help-popup {
+            position: fixed; bottom: 5rem; right: 1.5rem; z-index: 1040;
+            width: 340px; max-height: 400px; overflow-y: auto;
+            background: #fff; border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            padding: 1.2rem;
+            display: none;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+        .dark-mode .help-popup { background: #2d2d3a; border-color: rgba(255,255,255,0.06); }
+        .help-popup .help-text { font-size: 0.9rem; line-height: 1.6; }
+        .help-popup .help-loader { text-align: center; color: #999; font-size: 0.85rem; }
+    </style>
+
+    <button class="help-float-btn" id="helpFloatBtn" onclick="toggleHelpPopUp()" title="@(ViewBag.Lang?.Get("Help") ?? "Help")">
+        <i class="bi bi-question-lg"></i>
+        <i class="bi bi-x-lg"></i>
+    </button>
+
+    <div class="help-popup" id="helpPopup">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-question-circle me-1 text-primary"></i> @(ViewBag.Lang?.Get("Help") ?? "Help")</h6>
+            <small class="badge bg-primary bg-opacity-10 text-primary page-badge" id="helpPageBadge">@(ViewBag.Lang?.Get("Page") ?? "Page")</small>
+        </div>
+        <div class="help-text" id="helpText"><div class="help-loader"><i class="bi bi-arrow-repeat me-1"></i>@(ViewBag.Lang?.Get("Loading") ?? "Loading")...</div></div>
+        <hr class="my-2" />
+        <div class="d-flex gap-2">
+            <a href="/Home/Help" class="btn btn-sm btn-outline-primary flex-fill"><i class="bi bi-book me-1"></i>@(ViewBag.Lang?.Get("Guide") ?? "Guide")</a>
+            <button class="btn btn-sm btn-outline-secondary flex-fill" onclick="loadShortcuts()"><i class="bi bi-keyboard me-1"></i>@(ViewBag.Lang?.Get("Shortcuts") ?? "Shortcuts")</button>
+        </div>
+    </div>
+
+    @* Shortcuts modal *@
+    <div class="modal fade" id="shortcutsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" id="shortcutsContent">
+                <div class="modal-body text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---- Help widget ----
+        var helpVisible = false;
+        function toggleHelpPopUp() {
+            helpVisible = !helpVisible;
+            document.getElementById('helpPopup').style.display = helpVisible ? 'block' : 'none';
+            document.getElementById('helpFloatBtn').classList.toggle('active', helpVisible);
+            if (helpVisible) loadPageHelp();
+        }
+        function loadPageHelp() {
+            var el = document.getElementById('helpText');
+            el.innerHTML = '<div class="help-loader"><i class="bi bi-arrow-repeat me-1"></i> Loading...</div>';
+            var area = '@ViewContext.RouteData.Values["controller"]' || '';
+            var action = '@ViewContext.RouteData.Values["action"]' || '';
+            fetch('/Help/GetPageHelp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'area=' + encodeURIComponent(area) + '&action=' + encodeURIComponent(action)
+            }).then(function(r) { return r.json(); }).then(function(d) {
+                el.innerHTML = d.help
+                    ? '<div class="help-text">' + d.help + '</div>'
+                    : '<div class="help-text text-muted"><i class="bi bi-info-circle me-1"></i>@(ViewBag.Lang?.Get("NoHelp") ?? "No help available for this page.")</div>';
+            }).catch(function() {
+                el.innerHTML = '<div class="help-text text-muted">@(ViewBag.Lang?.Get("NoHelp") ?? "No help available for this page.")</div>';
+            });
+        }
+        function loadShortcuts() {
+            var modal = new bootstrap.Modal(document.getElementById('shortcutsModal'));
+            modal.show();
+            fetch('/Help/Shortcuts').then(function(r) { return r.text(); }).then(function(html) {
+                document.getElementById('shortcutsContent').innerHTML = html;
+            });
+        }
+
+        // ---- Global Keyboard Shortcuts ----
+        document.addEventListener('keydown', function(e) {
+            var key = e.key.toLowerCase();
+            
+            // Ctrl + / : Keyboard Shortcuts modal
+            if (e.ctrlKey && e.key === '/') {
+                e.preventDefault();
+                loadShortcuts();
+            }
+            // Ctrl + N : Create new record
+            else if (e.ctrlKey && key === 'n') {
+                e.preventDefault();
+                var createBtn = document.querySelector('a[href*="/Create"], a[href*="/create"], button[onclick*="/Create"], button[onclick*="/create"], .btn-primary[href*="create" i]');
+                if (createBtn) {
+                    createBtn.click();
+                } else {
+                    var pathParts = window.location.pathname.split('/').filter(Boolean);
+                    var controller = pathParts[0] || '';
+                    if (controller && controller !== 'Home' && controller !== 'Auth') {
+                        window.location.href = '/' + controller + '/Create';
+                    }
+                }
+            }
+            // Ctrl + S : Save current form
+            else if (e.ctrlKey && key === 's') {
+                e.preventDefault();
+                var form = document.querySelector('form');
+                if (form) {
+                    var submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.click();
+                    } else {
+                        form.submit();
+                    }
+                }
+            }
+            // Ctrl + F : Focus search
+            else if (e.ctrlKey && key === 'f') {
+                e.preventDefault();
+                var searchInput = document.querySelector('input[type="search"], input[name="search"], input[id*="search" i], input[class*="search" i], #helpSearch');
+                if (searchInput) {
+                    searchInput.focus();
+                    searchInput.select();
+                }
+            }
+            // Ctrl + P : Print page
+            else if (e.ctrlKey && key === 'p') {
+                e.preventDefault();
+                window.print();
+            }
+            // Ctrl + E : Export to Excel
+            else if (e.ctrlKey && key === 'e') {
+                e.preventDefault();
+                var excelBtn = document.querySelector('a[href*="ExportExcel"], a[href*="export"], [class*="excel" i], a[href*="excel" i], .btn-success[href*="excel" i]');
+                if (excelBtn) {
+                    excelBtn.click();
+                }
+            }
+            // Ctrl + B : Focus Barcode scanner
+            else if (e.ctrlKey && key === 'b') {
+                e.preventDefault();
+                var barcodeInput = document.querySelector('input[name*="barcode" i], input[id*="barcode" i], input[class*="barcode" i]');
+                if (barcodeInput) {
+                    barcodeInput.focus();
+                    barcodeInput.select();
+                }
+            }
+            // Alt + H : Go to Help page
+            else if (e.altKey && key === 'h') {
+                e.preventDefault();
+                window.location.href = '/Home/Help';
+            }
+            // Alt + D : Go to Dashboard
+            else if (e.altKey && key === 'd') {
+                e.preventDefault();
+                window.location.href = '/';
+            }
+            // Escape : Close modals or popups
+            else if (e.key === 'Escape') {
+                var closeBtn = document.querySelector('.modal.show .btn-close, .modal.show [data-bs-dismiss="modal"]');
+                if (closeBtn) {
+                    closeBtn.click();
+                } else if (helpVisible) {
+                    toggleHelpPopUp();
+                }
+            }
+        });
+
+        // ---- Close popup on click outside ----
+        document.addEventListener('click', function(e) {
+            if (helpVisible && !document.getElementById('helpPopup').contains(e.target) && e.target.id !== 'helpFloatBtn') {
+                helpVisible = false;
+                document.getElementById('helpPopup').style.display = 'none';
+                document.getElementById('helpFloatBtn').classList.remove('active');
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

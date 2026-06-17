@@ -1,0 +1,178 @@
+@{
+    var L = ViewBag.Lang;
+    var dir = Context.Request.Cookies["direction"] ?? "rtl";
+}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card stat-blue">
+            <i class="bi bi-cart3 stat-icon"></i>
+            <div class="stat-number">@string.Format("{0:N0}", ViewBag.TodaySales)</div>
+            <div class="stat-label">@L.T("TodaySales")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-green">
+            <i class="bi bi-graph-up-arrow stat-icon"></i>
+            <div class="stat-number">@string.Format("{0:N0}", ViewBag.TodayProfit)</div>
+            <div class="stat-label">@L.T("TodayProfit")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-orange">
+            <i class="bi bi-box-seam stat-icon"></i>
+            <div class="stat-number">@ViewBag.TotalProducts</div>
+            <div class="stat-label">@L.T("TotalProducts")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-purple">
+            <i class="bi bi-people stat-icon"></i>
+            <div class="stat-number">@ViewBag.TotalCustomers</div>
+            <div class="stat-label">@L.T("TotalCustomers")</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card stat-green">
+            <i class="bi bi-wallet2 stat-icon"></i>
+            <div class="stat-number">@string.Format("{0:N2}", ViewBag.TreasuryBalance)</div>
+            <div class="stat-label">@L.T("TreasuryBalance")</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-blue">
+            <i class="bi bi-truck stat-icon"></i>
+            <div class="stat-number">@string.Format("{0:N2}", ViewBag.TotalPurchases)</div>
+            <div class="stat-label">@L.T("TotalPurchases")</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-orange" style="background-color: #fd7e14;">
+            <i class="bi bi-receipt stat-icon"></i>
+            <div class="stat-number">@string.Format("{0:N2}", ViewBag.TotalExpenses)</div>
+            <div class="stat-label">@L.T("TotalExpenses")</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <span>@L.T("MonthlySales")</span>
+            </div>
+            <div class="card-body">
+                <canvas id="salesChart" height="250"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span>@L.T("RecentSales")</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-container">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>@L.T("Invoice")</th>
+                                <th>@L.T("Customer")</th>
+                                <th>@L.T("Date")</th>
+                                <th>@L.T("Total")</th>
+                                <th>@L.T("Status")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sale in ViewBag.RecentSales)
+                            {
+                                <tr>
+                                    <td><a href="/Sales/Details/@sale.Id">@sale.InvoiceNumber</a></td>
+                                    <td>@(sale.Customer?.Name ?? "-")</td>
+                                    <td>@sale.Date.ToString("yyyy-MM-dd")</td>
+                                    <td>@string.Format("{0:N2}", sale.GrandTotal)</td>
+                                    <td><span class="badge @(sale.Status=="Active"?"bg-success":"bg-danger")">@(L.T(sale.Status))</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <span class="text-danger">@L.T("LowStockProducts")</span>
+                <span class="badge bg-danger">@((ViewBag.LowStockProducts as List<AccountingSystem.Models.Product>)?.Count ?? 0)</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @foreach (var p in ViewBag.LowStockProducts)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@(L.IsArabic() ? p.NameAr : p.Name)</strong>
+                                <br /><small class="text-muted">@L.T("Stock"): @p.CurrentStock / @p.ReorderPoint</small>
+                            </div>
+                            <a href="/Products/Edit/@p.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span>@L.T("TopProducts")</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-container">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>#</th><th>@L.T("Name")</th><th>@L.T("Quantity")</th></tr></thead>
+                        <tbody>
+                            @{ int i = 1; }
+                            @foreach (var p in ViewBag.TopProducts)
+                            {
+                                <tr>
+                                    <td>@(i++)</td>
+                                    <td>@(L.IsArabic() ? p.NameAr : p.Name)</td>
+                                    <td>@p.TotalQty</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        fetch('/Reports/SalesChart')
+            .then(r => r.json())
+            .then(data => {
+                const ctx = document.getElementById('salesChart');
+                if (!ctx) return;
+                const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(d => months[d.month-1] + ' ' + d.year),
+                        datasets: [{
+                            label: 'Sales',
+                            data: data.map(d => d.total),
+                            backgroundColor: 'rgba(13,110,253,0.5)',
+                            borderColor: 'rgba(13,110,253,1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            });
+    </script>
+}

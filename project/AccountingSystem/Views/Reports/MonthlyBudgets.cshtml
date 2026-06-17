@@ -1,0 +1,72 @@
+@model List<AccountingSystem.Models.MonthlyBudget>
+@{
+    var L = ViewBag.Lang;
+    var dir = Context.Request.Cookies["direction"] ?? "rtl";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-check text-primary"></i> @L.T("MonthlyBudgets")</h2>
+    
+    <form method="post" action="/Reports/GenerateMonthlyBudget" class="d-flex gap-2">
+        <select name="year" class="form-select" style="width: auto;">
+            @for(int i = DateTime.Now.Year; i >= 2020; i--)
+            {
+                <option value="@i">@i</option>
+            }
+        </select>
+        <select name="month" class="form-select" style="width: auto;">
+            @for(int i = 1; i <= 12; i++)
+            {
+                <option value="@i" selected="@(DateTime.Now.Month == i)">@i</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary" onclick="return confirm('@L.T("AreYouSure")');">
+            <i class="bi bi-magic"></i> @L.T("GenerateBudget")
+        </button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>@L.T("Period")</th>
+                        <th>@L.T("Asset")</th>
+                        <th>@L.T("Liability")</th>
+                        <th>@L.T("Revenue")</th>
+                        <th>@L.T("Expenses")</th>
+                        <th>@L.T("NetProfit")</th>
+                        <th>@L.T("Equity")</th>
+                        <th>@L.T("User")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var b in Model)
+                        {
+                            <tr>
+                                <td><strong>@b.Year / @b.Month</strong></td>
+                                <td class="text-primary">@string.Format("{0:N2}", b.TotalAssets)</td>
+                                <td class="text-danger">@string.Format("{0:N2}", b.TotalLiabilities)</td>
+                                <td class="text-success">@string.Format("{0:N2}", b.TotalRevenue)</td>
+                                <td class="text-warning text-dark">@string.Format("{0:N2}", b.TotalExpenses)</td>
+                                <td class="fw-bold @(b.NetProfit >= 0 ? "text-success" : "text-danger")">
+                                    @string.Format("{0:N2}", b.NetProfit)
+                                </td>
+                                <td class="fw-bold">@string.Format("{0:N2}", b.Equity)</td>
+                                <td><small class="text-muted">@(b.GeneratedBy?.Name ?? "-")</small></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-4">@L.T("NoRecords")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

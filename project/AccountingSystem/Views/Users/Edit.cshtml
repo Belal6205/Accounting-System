@@ -1,0 +1,64 @@
+@model AccountingSystem.Models.User
+@{
+    var L = ViewBag.Lang;
+}
+<div class="page-header">
+    <h4>@L.T("Edit") - @Model.Name</h4>
+    <a href="/Users" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> @L.T("Cancel")</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" name="Id" value="@Model.Id" />
+            <h5 class="mb-3">@L.T("User") @L.T("Info")</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4"><label class="form-label">@L.T("Name")</label><input name="Name" value="@Model.Name" class="form-control" required /></div>
+                <div class="col-md-4"><label class="form-label">@L.T("Email")</label><input name="Email" value="@Model.Email" type="email" class="form-control" required /></div>
+                <div class="col-md-4"><label class="form-label">@L.T("Password") (@L.T("LeaveEmpty"))</label><input name="Password" type="password" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label">@L.T("Role")</label>
+                    <select name="Role" class="form-select">
+                        <option value="Admin" selected="@(Model.Role=="Admin")">@L.T("Admin")</option>
+                        <option value="Manager" selected="@(Model.Role=="Manager")">@L.T("Manager")</option>
+                        <option value="Cashier" selected="@(Model.Role=="Cashier")">@L.T("Cashier")</option>
+                        <option value="Storekeeper" selected="@(Model.Role=="Storekeeper")">@L.T("Storekeeper")</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check mt-4">
+                        <input name="IsActive" value="true" type="checkbox" class="form-check-input" id="active" checked="@Model.IsActive" />
+                        <label class="form-check-label" for="active">@L.T("Active")</label>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mb-3">@L.T("Permissions")</h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="form-check"><input name="CanSales" value="true" type="checkbox" class="form-check-input" id="s" checked="@(Model.Permission?.CanSales??false)" /><label class="form-check-label" for="s">@L.T("Sales")</label></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check"><input name="CanPurchases" value="true" type="checkbox" class="form-check-input" id="p" checked="@(Model.Permission?.CanPurchases??false)" /><label class="form-check-label" for="p">@L.T("Purchases")</label></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check"><input name="CanInventory" value="true" type="checkbox" class="form-check-input" id="i" checked="@(Model.Permission?.CanInventory??false)" /><label class="form-check-label" for="i">@L.T("Inventory")</label></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check"><input name="CanReports" value="true" type="checkbox" class="form-check-input" id="r" checked="@(Model.Permission?.CanReports??false)" /><label class="form-check-label" for="r">@L.T("Reports")</label></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check"><input name="CanCustomers" value="true" type="checkbox" class="form-check-input" id="c" checked="@(Model.Permission?.CanCustomers??false)" /><label class="form-check-label" for="c">@L.T("Customers")</label></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check"><input name="CanSuppliers" value="true" type="checkbox" class="form-check-input" id="su" checked="@(Model.Permission?.CanSuppliers??false)" /><label class="form-check-label" for="su">@L.T("Suppliers")</label></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check"><input name="CanTreasury" value="true" type="checkbox" class="form-check-input" id="tr" checked="@(Model.Permission?.CanTreasury??false)" /><label class="form-check-label" for="tr">@L.T("Treasury")</label></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check"><input name="CanPrices" value="true" type="checkbox" class="form-check-input" id="pr" checked="@(Model.Permission?.CanPrices??false)" /><label class="form-check-label" for="pr">@L.T("Prices")</label></div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-4"><i class="bi bi-check-lg"></i> @L.T("Save")</button>
+        </form>
+    </div>
+</div>

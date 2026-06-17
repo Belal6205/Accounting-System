@@ -1,0 +1,151 @@
+@{
+    var L = ViewBag.Lang;
+    var dir = Context.Request.Cookies["direction"] ?? "rtl";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+    <h2><i class="bi bi-bar-chart text-primary"></i> @L.T("ProfitLoss")</h2>
+    <button onclick="window.print()" class="btn btn-outline-primary"><i class="bi bi-printer"></i> @L.T("Print")</button>
+</div>
+
+<div class="card mb-4 d-print-none">
+    <div class="card-body">
+        <form method="get" action="/Reports/ProfitLoss" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">@L.T("From")</label>
+                <input type="date" name="startDate" class="form-control" value="@ViewBag.StartDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">@L.T("To")</label>
+                <input type="date" name="endDate" class="form-control" value="@ViewBag.EndDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-secondary w-100"><i class="bi bi-funnel"></i> @L.T("Filter")</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4 print-friendly">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-graph-up-arrow"></i> @L.T("TotalSales") (Revenue)</h6>
+                <h3 class="mb-0">@string.Format("{0:N2}", ViewBag.TotalSales)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-danger text-white h-100">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-cart-dash"></i> @L.T("TotalCost") (COGS)</h6>
+                <h3 class="mb-0">@string.Format("{0:N2}", ViewBag.TotalCost)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-cash-stack"></i> @L.T("GrossProfit")</h6>
+                <h3 class="mb-0">@string.Format("{0:N2}", ViewBag.GrossProfit)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-warning text-dark h-100">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-receipt"></i> @L.T("TotalExpenses")</h6>
+                <h3 class="mb-0">@string.Format("{0:N2}", ViewBag.TotalExpenses)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card @(ViewBag.NetProfit >= 0 ? "bg-success" : "bg-danger") text-white h-100">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-bank"></i> @L.T("NetProfit")</h6>
+                <h3 class="mb-0">@string.Format("{0:N2}", ViewBag.NetProfit)</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 print-friendly">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart"></i> @L.T("ExpensesByCategory")
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    @if (ViewBag.ExpensesByCategory != null)
+                    {
+                        foreach (var e in ViewBag.ExpensesByCategory)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                @L.T(e.Category)
+                                <span class="badge bg-secondary rounded-pill">@string.Format("{0:N2}", e.Total)</span>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-box-seam"></i> @L.T("ProfitPerProduct")
+            </div>
+            <div class="card-body p-0">
+                <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>@L.T("Name")</th>
+                                <th>@L.T("TotalSold")</th>
+                                <th>@L.T("Revenue")</th>
+                                <th>@L.T("Profit") / Unit</th>
+                                <th>@L.T("Margin") %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.ProductProfits != null)
+                            {
+                                foreach (var p in ViewBag.ProductProfits)
+                                {
+                                    <tr>
+                                        <td>@(L.IsArabic() ? p.Product.NameAr : p.Product.Name)</td>
+                                        <td>@p.TotalSold</td>
+                                        <td>@string.Format("{0:N2}", p.TotalRevenue)</td>
+                                        <td class="@(p.Profit >= 0 ? "text-success" : "text-danger") fw-bold">@string.Format("{0:N2}", p.Profit)</td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar @(p.ProfitPercent > 30 ? "bg-success" : (p.ProfitPercent > 10 ? "bg-info" : "bg-danger"))" 
+                                                     role="progressbar" 
+                                                     style="width: @Math.Min((int)p.ProfitPercent, 100)%;" 
+                                                     aria-valuenow="@p.ProfitPercent" aria-valuemin="0" aria-valuemax="100">
+                                                    @string.Format("{0:N1}", p.ProfitPercent)%
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        .d-print-none { display: none !important; }
+        .card { border: none !important; box-shadow: none !important; }
+        .bg-primary, .bg-danger, .bg-info, .bg-warning, .bg-success { background-color: transparent !important; color: #000 !important; border: 1px solid #ccc; }
+        .table-container { max-height: none !important; overflow: visible !important; }
+        .progress { border: 1px solid #000; background-color: transparent !important; }
+        .progress-bar { background-color: #eee !important; color: #000 !important; }
+    }
+</style>

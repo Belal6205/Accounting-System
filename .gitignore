@@ -1,0 +1,4 @@
+*.exe
+publish/
+bin/
+obj/

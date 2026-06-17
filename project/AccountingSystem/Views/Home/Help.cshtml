@@ -1,0 +1,802 @@
+@{
+    var L = ViewBag.Lang;
+    bool isAr = L.IsArabic();
+    var dir = isAr ? "rtl" : "ltr";
+}
+
+<style>
+    .help-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    .help-toc {
+        position: sticky;
+        top: 1rem;
+    }
+    .help-toc .list-group-item {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.85rem;
+        border: none;
+        border-radius: 6px !important;
+        margin-bottom: 2px;
+        transition: background 0.15s;
+    }
+    .help-toc .list-group-item:hover {
+        background: rgba(var(--bs-primary-rgb), 0.06);
+    }
+    .help-toc .list-group-item.active {
+        font-weight: 600;
+    }
+    .help-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        transition: box-shadow 0.2s;
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+    }
+    .help-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .help-card .card-header {
+        border-bottom: none;
+        padding: 0.9rem 1.25rem;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .help-card .card-header .toggle-icon {
+        font-size: 0.75rem;
+        transition: transform 0.25s;
+        opacity: 0.5;
+    }
+    .help-card .card-header.collapsed .toggle-icon {
+        transform: rotate(-90deg);
+    }
+    .help-card .card-body {
+        padding: 1.25rem;
+    }
+    .help-card .card-body ul {
+        padding-left: 1.25rem;
+        margin-bottom: 0;
+    }
+    .help-card .card-body ul li {
+        margin-bottom: 0.4rem;
+        line-height: 1.6;
+    }
+    .help-card .card-body ul ul {
+        margin-top: 0.3rem;
+    }
+    .help-card .badge-section {
+        display: inline-block;
+        width: 28px;
+        height: 28px;
+        line-height: 28px;
+        text-align: center;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-right: 0.6rem;
+        flex-shrink: 0;
+    }
+    .help-card code {
+        background: rgba(var(--bs-primary-rgb), 0.08);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.85em;
+    }
+    .tip-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 0.75rem;
+    }
+    .tip-item {
+        background: rgba(var(--bs-warning-rgb), 0.08);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        border-left: 3px solid rgba(var(--bs-warning-rgb), 0.4);
+        font-size: 0.9rem;
+    }
+    .help-search {
+        border-radius: 10px;
+        border: 1px solid rgba(0,0,0,0.08);
+        padding: 0.6rem 1rem;
+        width: 100%;
+        font-size: 0.9rem;
+        transition: border 0.2s;
+    }
+    .help-search:focus {
+        outline: none;
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.1);
+    }
+    @@media (max-width: 991.98px) {
+        .help-toc { display: none; }
+    }
+</style>
+
+<div class="help-wrapper">
+    @* Page header *@
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h4 class="mb-0 fw-bold">
+            <i class="bi bi-question-circle text-primary me-2"></i>
+            @(isAr ? "دليل الاستخدام" : "User Guide")
+        </h4>
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+            <i class="bi bi-arrow-up-short me-1"></i>
+            @(isAr ? "آخر تحديث: يونيو 2026" : "Last updated: June 2026")
+        </span>
+    </div>
+
+    @* Search *@
+    <div class="mb-4">
+        <input type="text" class="help-search" id="helpSearch"
+               placeholder="@(isAr ? "ابحث في الدليل..." : "Search the guide...")"
+               oninput="filterHelp(this.value)">
+    </div>
+
+    <div class="row g-4">
+        @* Table of Contents *@
+        <div class="col-lg-3">
+            <div class="help-toc">
+                <div class="fw-semibold small text-muted text-uppercase mb-2"
+                     style="letter-spacing:0.5px">
+                    @(isAr ? "المحتويات" : "Contents")
+                </div>
+                <nav class="list-group list-group-flush" id="helpToc">
+                    <a class="list-group-item list-group-item-action" href="#section-1">
+                        <i class="bi bi-key me-1 text-primary opacity-75"></i>
+                        @(isAr ? "تسجيل الدخول" : "Login")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-2">
+                        <i class="bi bi-cart-fill me-1 text-success opacity-75"></i>
+                        @(isAr ? "المشتريات" : "Purchases")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-3">
+                        <i class="bi bi-cart-check-fill me-1 text-info opacity-75"></i>
+                        @(isAr ? "المبيعات" : "Sales")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-4">
+                        <i class="bi bi-box-seam-fill me-1 text-warning opacity-75"></i>
+                        @(isAr ? "المخزون" : "Inventory")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-5">
+                        <i class="bi bi-wallet2 me-1 text-danger opacity-75"></i>
+                        @(isAr ? "الخزينة" : "Treasury")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-6">
+                        <i class="bi bi-graph-up me-1 text-purple opacity-75" style="color:#6f42c1"></i>
+                        @(isAr ? "التقارير" : "Reports")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-7">
+                        <i class="bi bi-robot me-1 text-info opacity-75"></i>
+                        @(isAr ? "الميزات الذكية" : "AI Features")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-8">
+                        <i class="bi bi-gear-fill me-1 text-secondary opacity-75"></i>
+                        @(isAr ? "الإعدادات" : "Settings")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-9">
+                        <i class="bi bi-building-fill me-1 text-primary opacity-75"></i>
+                        @(isAr ? "الشركات المتعددة" : "Multi-Tenant")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-faq">
+                        <i class="bi bi-question-lg me-1 text-info opacity-75"></i>
+                        @(isAr ? "الأسئلة الشائعة" : "FAQ")
+                    </a>
+                    <a class="list-group-item list-group-item-action" href="#section-tips">
+                        <i class="bi bi-lightbulb-fill me-1 text-warning opacity-75"></i>
+                        @(isAr ? "نصائح سريعة" : "Tips")
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        @* Content *@
+        <div class="col-lg-9">
+            @if (isAr)
+            {
+                @* 1. Login *@
+                <div class="help-card card" id="section-1" data-section>
+                    <div class="card-header bg-primary text-white" data-bs-toggle="collapse" data-bs-target="#c1">
+                        <span>
+                            <span class="badge-section bg-white text-primary">1</span>
+                            تسجيل الدخول والبدء
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c1">
+                        <div class="card-body">
+                            <p class="mb-2">بيانات الدخول الافتراضية للنظام:</p>
+                            <div class="d-flex gap-3 mb-3 flex-wrap">
+                                <div><strong>البريد الإلكتروني:</strong> <code>admin@company.com</code></div>
+                                <div><strong>كلمة المرور:</strong> <code>admin123</code></div>
+                            </div>
+                            <p class="mb-0">تستطيع تغيير كلمة المرور من شاشة <strong>المستخدمين</strong>. بعد تسجيل الدخول، تظهر لوحة التحكم الرئيسية وتعرض ملخص سريع للمبيعات اليومية والأرباح وإجمالي المنتجات والعملاء والموردين.</p>
+                        </div>
+                    </div>
+                </div>
+
+                @* 2. Purchases *@
+                <div class="help-card card" id="section-2" data-section>
+                    <div class="card-header bg-success text-white" data-bs-toggle="collapse" data-bs-target="#c2">
+                        <span>
+                            <span class="badge-section bg-white text-success">2</span>
+                            المشتريات
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c2">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>فاتورة مشتريات:</strong> تسجيل شراء بضاعة من المورد. تزيد رصيد المخزون. النقدي يسجل مصروفاً في الخزينة؛ الآجل يسجل مستحقاً للمورد.</li>
+                                <li><strong>أمر شراء:</strong> مستند يسبق الفاتورة لتأكيد الطلب. يمكن تحويله لاحقاً إلى فاتورة مشتريات. حالاته: مسودة، معتمد، مرسل، مقبول، محول.</li>
+                                <li><strong>مرتجع مشتريات:</strong> إرجاع بضاعة مشتراة. يقلل المخزون ويسجل دائناً للمورد.</li>
+                                <li><strong>دفعات الموردين:</strong> تسديد جزء أو كل المستحق لمورد، نقداً أو بشيك.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 3. Sales *@
+                <div class="help-card card" id="section-3" data-section>
+                    <div class="card-header bg-info text-white" data-bs-toggle="collapse" data-bs-target="#c3">
+                        <span>
+                            <span class="badge-section bg-white text-info">3</span>
+                            المبيعات
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c3">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>فاتورة مبيعات:</strong> تسجيل بيع بضاعة لعميل. تقلل رصيد المخزون. النقدي يسجل إيراداً في الخزينة؛ الآجل يسجل مديونية على العميل.</li>
+                                <li><strong>عرض سعر:</strong> مستند يسبق الفاتورة لإرسال عرض للعميل. يمكن تحويله إلى فاتورة مبيعات عند الموافقة.</li>
+                                <li><strong>مرتجع مبيعات:</strong> إرجاع بضاعة من العميل. يزيد المخزون ويسجل مديناً للعميل.</li>
+                                <li><strong>تحصيل:</strong> تسجيل دفعة من عميل لتسديد مستحقاته.</li>
+                                <li><strong>الأقساط:</strong> تقسيم المبالغ المتبقية إلى أقساط شهرية مع متابعة السداد.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 4. Inventory *@
+                <div class="help-card card" id="section-4" data-section>
+                    <div class="card-header bg-warning text-dark" data-bs-toggle="collapse" data-bs-target="#c4">
+                        <span>
+                            <span class="badge-section bg-white text-warning">4</span>
+                            المخزون والمنتجات
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c4">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>المنتجات:</strong> إدارة المنتجات مع الباركود، السعر، التكلفة، الكمية، حد التنبيه، طريقة التكلفة (FIFO/LIFO/متوسط)، الضمان، والوحدة.</li>
+                                <li><strong>التصنيفات:</strong> تنظيم المنتجات ضمن تصنيفات.</li>
+                                <li><strong>المخازن:</strong> إدارة مواقع تخزين متعددة ونقل المخزون بينها.</li>
+                                <li><strong>كارت الصنف:</strong> تقرير مفصل لكل منتج: حركة المخزون، المبيعات الشهرية، الموردين، التقييم.</li>
+                                <li><strong>حركة المخزون:</strong> سجل كامل بجميع حركات المنتج مع تصفية بالتواريخ.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 5. Treasury *@
+                <div class="help-card card" id="section-5" data-section>
+                    <div class="card-header bg-danger text-white" data-bs-toggle="collapse" data-bs-target="#c5">
+                        <span>
+                            <span class="badge-section bg-white text-danger">5</span>
+                            الخزينة والمعاملات المالية
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c5">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>الخزينة:</strong> سجل الإيرادات والمصروفات مع الرصيد الجاري. تدوين المعاملات تلقائياً من المبيعات والمشتريات، مع إمكانية الإضافة اليدوية.</li>
+                                <li><strong>الشيكات:</strong> متابعة الشيكات الصادرة والواردة. تغيير الحالة إلى "مصرف" ينعكس تلقائياً على الخزينة.</li>
+                                <li><strong>المصاريف:</strong> تسجيل مصاريف تشغيلية (إيجار، رواتب، كهرباء، نقل، صيانة) مع إرفاق صورة الفاتورة.</li>
+                                <li><strong>الميزانيات الشهرية:</strong> وضع ميزانية تقديرية للمصاريف ومقارنتها بالمصروف الفعلي.</li>
+                                <li><strong>أعمار الديون:</strong> تصنيف مديونيات العملاء حسب الفترة: حالي، 30، 60، 90، أكثر من 90 يوماً.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 6. Reports *@
+                <div class="help-card card" id="section-6" data-section>
+                    <div class="card-header" style="background:#6f42c1;color:#fff" data-bs-toggle="collapse" data-bs-target="#c6">
+                        <span>
+                            <span class="badge-section bg-white" style="color:#6f42c1">6</span>
+                            التقارير
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c6">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>الأرباح والخسائر:</strong> بيان الدخل الشامل مع مقارنة بالشهر السابق.</li>
+                                <li><strong>الميزانية:</strong> أصول (نقدية + مديونيات + مخزون) مقابل خصوم + حقوق ملكية.</li>
+                                <li><strong>التدفق النقدي:</strong> حركات الدخول والخروج مع الرصيد الجاري والتصفية.</li>
+                                <li><strong>مديونية العملاء:</strong> كشف إجمالي ومفصل لكل عميل بالفواتير والمدفوعات والمرتجعات.</li>
+                                <li><strong>مستحقات الموردين:</strong> كشف إجمالي ومفصل لكل مورد.</li>
+                                <li><strong>تقييم المخزون:</strong> قيمة المخزون بسعر التكلفة مع تصفية بالمخازن.</li>
+                                <li><strong>الميزانيات الشهرية:</strong> مقارنة الميزانية التقديرية بالمصروف الفعلي.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 7. AI Features *@
+                <div class="help-card card" id="section-7" data-section>
+                    <div class="card-header bg-info text-white" data-bs-toggle="collapse" data-bs-target="#c7">
+                        <span>
+                            <span class="badge-section bg-white text-info">7</span>
+                            الميزات الذكية (AI)
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c7">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>الميزات الذكية:</strong> لوحة تحليل تعرض المنتجات الأكثر مبيعاً وأيام نفاد المخزون المتوقعة.</li>
+                                <li><strong>تحليل العملاء:</strong> أفضل العملاء إنفاقاً، غير النشطين، والمتأخرين في السداد.</li>
+                                <li><strong>تحليلات وتوقعات:</strong>
+                                    <ul>
+                                        <li><strong>توقعات المبيعات:</strong> توقع مبيعات الشهر القادم لكل منتج بمتوسط متحرك مرجح.</li>
+                                        <li><strong>توقع نفاد المخزون:</strong> حساب الأيام المتبقية وتصنيف المخاطرة مع اقتراح الكمية.</li>
+                                    </ul>
+                                </li>
+                                <li><strong>التنبؤ بالتدفق النقدي:</strong> توقع رصيد الخزينة نهاية الشهر القادم بالرصيد الحالي + المتحصلات - المدفوعات - متوسط المصروفات - المصروفات المتكررة + نسبة الثقة.</li>
+                                <li><strong>مخاطر الائتمان:</strong> تسجيل مخاطرة كل عميل (عالية/متوسطة/منخفضة) حسب سلوك الدفع.</li>
+                                <li><strong>كشف الأنشطة غير المعتادة:</strong> تحليل Z-Score لاكتشاف القيم غير الطبيعية والمعاملات خارج أوقات العمل.</li>
+                                <li><strong>اقتراح شراء:</strong> كميات شراء مقترحة للمنتجات قرب حد إعادة الطلب.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 8. Settings *@
+                <div class="help-card card" id="section-8" data-section>
+                    <div class="card-header bg-secondary text-white" data-bs-toggle="collapse" data-bs-target="#c8">
+                        <span>
+                            <span class="badge-section bg-white text-secondary">8</span>
+                            الإعدادات
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c8">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>بيانات الشركة:</strong> تعديل الاسم، النشاط، العنوان، الهاتف، البريد، السجل التجاري، الرقم الضريبي.</li>
+                                <li><strong>طريقة التكلفة:</strong> اختيار FIFO / LIFO / متوسط.</li>
+                                <li><strong>العملات:</strong> إدارة عملات متعددة مع أسعار الصرف والعملة الافتراضية.</li>
+                                <li><strong>مراكز التكلفة:</strong> توزيع المصاريف والإيرادات حسب الأقسام.</li>
+                                <li><strong>الضريبة:</strong> تفعيل VAT وتحديد النسبة.</li>
+                                <li><strong>البريد:</strong> إعدادات SMTP للإرسال.</li>
+                                <li><strong>المستخدمين:</strong> صلاحيات (مدير، محاسب، كاشير، أمين مخزن).</li>
+                                <li><strong>النسخ الاحتياطي:</strong> يدوي أو تلقائي يومي.</li>
+                                <li><strong>سجل العمليات:</strong> جميع إجراءات المستخدمين مع التواريخ.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 9. Multi-Tenant *@
+                <div class="help-card card" id="section-9" data-section>
+                    <div class="card-header bg-primary text-white" data-bs-toggle="collapse" data-bs-target="#c9">
+                        <span>
+                            <span class="badge-section bg-white text-primary">9</span>
+                            نظام الشركات المتعددة
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c9">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>المالك (Host):</strong> يستطيع إدارة كل الشركات والمستخدمين.</li>
+                                <li><strong>التسجيل:</strong> مستخدم جديد = شركة جديدة + مدير بصلاحية كاملة.</li>
+                                <li><strong>عزل البيانات:</strong> كل شركة ترى فقط بياناتها. المستخدمون لا يرون شركات أخرى.</li>
+                                <li><strong>صلاحيات مستقلة:</strong> كل شركة تدير مستخدميها بشكل منفصل.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* FAQ *@
+                <div class="help-card card" id="section-faq" data-section>
+                    <div class="card-header bg-info text-dark bg-opacity-10" data-bs-toggle="collapse" data-bs-target="#cfaq">
+                        <span>
+                            <span class="badge-section bg-white"><i class="bi bi-question-lg text-info"></i></span>
+                            الأسئلة الشائعة (FAQ)
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="cfaq">
+                        <div class="card-body">
+                            <div class="accordion" id="faqAccordion">
+                                @{
+                                    var faqs = new[] {
+                                        ("ما هي طريقة التكلفة المناسبة لي؟",
+                                         "إذا كنت تبيع منتجات قديمة الطلب أولاً، استخدم FIFO (وارد أولاً صادر أولاً). إذا كنت تبيع أحدث المنتجات أولاً، استخدم LIFO. للمخزون المتجانس، استخدم طريقة المتوسط."),
+                                        ("كيف يتم احتساب الربح في التقارير؟",
+                                         "الربح الإجمالي = إجمالي المبيعات - تكلفة البضاعة المباعة. تكلفة البضاعة المباعة تحتسب حسب طريقة التكلفة المختارة (FIFO/LIFO/متوسط). صافي الربح = الربح الإجمالي - المصروفات التشغيلية."),
+                                        ("هل يمكنني استرجاع فاتورة بعد إصدارها؟",
+                                         "نعم، يمكنك عمل مرتجع مبيعات أو مرتجع مشتريات. المرتجع يعكس تأثير الفاتورة الأصلية على المخزون والخزينة."),
+                                        ("كيف يتم التعامل مع العملات المتعددة؟",
+                                         "يمكنك إضافة عملات متعددة من الإعدادات وتعيين سعر صرف لكل منها. عند إنشاء فاتورة، اختر العملة وسيتم تحويل المبلغ تلقائياً."),
+                                        ("ما هي صلاحيات المستخدمين المختلفة؟",
+                                         "مدير: صلاحية كاملة. محاسب: تقارير ومشتريات ومبيعات. كاشير: مبيعات فقط. أمين مخزن: إدارة المخزون والمنتجات."),
+                                        ("كيف أستعيد كلمة المرور؟",
+                                         "يمكن للمستخدمين المسجلين تغيير كلمة المرور من شاشة المستخدمين (للمدير) أو من رابط تغيير كلمة المرور في القائمة المنسدلة لاسم المستخدم."),
+                                        ("ما هو نظام الشركات المتعددة؟",
+                                         "يدعم النظام إنشاء عدة شركات مستقلة. كل شركة ترى فقط بياناتها. المستخدم المالك (Host) يمكنه إدارة جميع الشركات."),
+                                    };
+                                }
+                                @for (var i = 0; i < faqs.Length; i++)
+                                {
+                                    var id = "faq-" + i;
+                                    <div class="accordion-item border-0 mb-1">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed bg-transparent shadow-none fw-semibold py-2"
+                                                    type="button" data-bs-toggle="collapse" data-bs-target="#@id">
+                                                @faqs[i].Item1
+                                            </button>
+                                        </h2>
+                                        <div id="@id" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                            <div class="accordion-body pt-0 pb-2 px-3" style="font-size:0.9rem">@faqs[i].Item2</div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* Tips *@
+                <div class="help-card card" id="section-tips" data-section>
+                    <div class="card-header bg-warning text-dark" data-bs-toggle="collapse" data-bs-target="#c10">
+                        <span>
+                            <span class="badge-section bg-white text-warning"><i class="bi bi-lightbulb-fill"></i></span>
+                            نصائح سريعة
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="c10">
+                        <div class="card-body">
+                            <div class="tip-grid">
+                                <div class="tip-item"><i class="bi bi-search me-2"></i>استخدم <strong>بحث</strong> في أي شاشة للعثور على السجلات.</div>
+                                <div class="tip-item"><i class="bi bi-download me-2"></i><strong>صدّر</strong> أي جدول إلى Excel أو PDF.</div>
+                                <div class="tip-item"><i class="bi bi-moon-stars me-2"></i>بدّل بين <strong>ليلي/نهاري</strong> من الشريط الجانبي.</div>
+                                <div class="tip-item"><i class="bi bi-calculator me-2"></i>اختر <strong>طريقة التكلفة</strong> قبل إدخال المشتريات والمبيعات.</div>
+                                <div class="tip-item"><i class="bi bi-cash-coin me-2"></i>راجع <strong>التنبؤ النقدي</strong> بانتظام لتوقع الاحتياجات المالية.</div>
+                                <div class="tip-item"><i class="bi bi-cloud-arrow-up me-2"></i>فعّل <strong>النسخ التلقائي</strong> لضمان عدم فقدان البيانات.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                @* 1. Login *@
+                <div class="help-card card" id="section-1" data-section>
+                    <div class="card-header bg-primary text-white" data-bs-toggle="collapse" data-bs-target="#ce1">
+                        <span>
+                            <span class="badge-section bg-white text-primary">1</span>
+                            Getting Started &amp; Login
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce1">
+                        <div class="card-body">
+                            <p class="mb-2">Default credentials:</p>
+                            <div class="d-flex gap-3 mb-3 flex-wrap">
+                                <div><strong>Email:</strong> <code>admin@company.com</code></div>
+                                <div><strong>Password:</strong> <code>admin123</code></div>
+                            </div>
+                            <p class="mb-0">Change passwords under <strong>Users</strong>. The Dashboard shows daily sales, profit, totals, and recent activity at a glance.</p>
+                        </div>
+                    </div>
+                </div>
+
+                @* 2. Purchases *@
+                <div class="help-card card" id="section-2" data-section>
+                    <div class="card-header bg-success text-white" data-bs-toggle="collapse" data-bs-target="#ce2">
+                        <span>
+                            <span class="badge-section bg-white text-success">2</span>
+                            Purchases
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce2">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>Purchase Invoice:</strong> Record supplier goods. Increases stock; cash = treasury expense, credit = supplier payable.</li>
+                                <li><strong>Purchase Order:</strong> Pre-invoice document confirming the order. Statuses: Draft, Approved, Sent, Accepted, Converted.</li>
+                                <li><strong>Purchase Return:</strong> Return goods to supplier. Decreases stock, creates supplier credit.</li>
+                                <li><strong>Supplier Payments:</strong> Pay owed amounts in cash or by check.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 3. Sales *@
+                <div class="help-card card" id="section-3" data-section>
+                    <div class="card-header bg-info text-white" data-bs-toggle="collapse" data-bs-target="#ce3">
+                        <span>
+                            <span class="badge-section bg-white text-info">3</span>
+                            Sales
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce3">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>Sale Invoice:</strong> Record customer sale. Decreases stock; cash = treasury income, credit = customer receivable.</li>
+                                <li><strong>Sales Quotation:</strong> Pre-invoice price proposal. Converts to sale invoice on acceptance.</li>
+                                <li><strong>Sale Return:</strong> Return goods from customer. Increases stock, creates customer debit.</li>
+                                <li><strong>Customer Payments:</strong> Record payment against outstanding balance.</li>
+                                <li><strong>Installments:</strong> Split balances into monthly payment plans.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 4. Inventory *@
+                <div class="help-card card" id="section-4" data-section>
+                    <div class="card-header bg-warning text-dark" data-bs-toggle="collapse" data-bs-target="#ce4">
+                        <span>
+                            <span class="badge-section bg-white text-warning">4</span>
+                            Inventory &amp; Products
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce4">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>Products:</strong> Manage barcode, price, cost, stock, low-stock alert, cost method (FIFO/LIFO/Average), warranty, and unit.</li>
+                                <li><strong>Categories:</strong> Organize products for easy filtering.</li>
+                                <li><strong>Warehouses:</strong> Manage multiple locations and transfer stock between them.</li>
+                                <li><strong>Product Card:</strong> Detailed report per product: movements, monthly sales, suppliers, valuation.</li>
+                                <li><strong>Stock Movements:</strong> Complete log with date filtering.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 5. Treasury *@
+                <div class="help-card card" id="section-5" data-section>
+                    <div class="card-header bg-danger text-white" data-bs-toggle="collapse" data-bs-target="#ce5">
+                        <span>
+                            <span class="badge-section bg-white text-danger">5</span>
+                            Treasury &amp; Financial Management
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce5">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>Treasury:</strong> Income/expense log with running balance. Auto-populated from sales/purchases; manual entries supported.</li>
+                                <li><strong>Checks:</strong> Track incoming/outgoing checks. "Cleared" status auto-posts to treasury.</li>
+                                <li><strong>Expenses:</strong> Operating expense records with receipt image attachments.</li>
+                                <li><strong>Monthly Budgets:</strong> Set targets and compare actual spending.</li>
+                                <li><strong>Debt Aging:</strong> Classify receivables: Current, 30, 60, 90, Over 90 days.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 6. Reports *@
+                <div class="help-card card" id="section-6" data-section>
+                    <div class="card-header" style="background:#6f42c1;color:#fff" data-bs-toggle="collapse" data-bs-target="#ce6">
+                        <span>
+                            <span class="badge-section bg-white" style="color:#6f42c1">6</span>
+                            Reports
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce6">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>Profit &amp; Loss:</strong> Comprehensive income statement with month-over-month comparison.</li>
+                                <li><strong>Balance Sheet:</strong> Assets (cash + receivables + inventory) vs Liabilities + Equity.</li>
+                                <li><strong>Cash Flow Statement:</strong> Treasury inflows/outflows with running balance and filtering.</li>
+                                <li><strong>Customer Debts:</strong> Summary + detailed ledger with invoices, payments, returns.</li>
+                                <li><strong>Supplier Payables:</strong> Summary + detailed ledger.</li>
+                                <li><strong>Stock Valuation:</strong> Inventory at cost with warehouse filtering.</li>
+                                <li><strong>Monthly Budgets:</strong> Budget vs actual comparison.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 7. AI Features *@
+                <div class="help-card card" id="section-7" data-section>
+                    <div class="card-header bg-info text-white" data-bs-toggle="collapse" data-bs-target="#ce7">
+                        <span>
+                            <span class="badge-section bg-white text-info">7</span>
+                            Smart AI Features
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce7">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>Smart Dashboard:</strong> Top-selling products and stockout estimates.</li>
+                                <li><strong>Customer Analysis:</strong> Top spenders, inactive, and overdue customers.</li>
+                                <li><strong>Predictions:</strong>
+                                    <ul>
+                                        <li><strong>Sales Forecast:</strong> Weighted moving average, next-month prediction per product.</li>
+                                        <li><strong>Stockout Prediction:</strong> Days remaining, risk rating, suggested order qty.</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Cash Flow Prediction:</strong> End-of-month treasury forecast with confidence level.</li>
+                                <li><strong>Credit Risk:</strong> Customer risk scoring based on payment behavior.</li>
+                                <li><strong>Anomaly Detection:</strong> Z-Score analysis + out-of-hours flagging.</li>
+                                <li><strong>Purchase Suggestions:</strong> Reorder quantities for low-stock products.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 8. Settings *@
+                <div class="help-card card" id="section-8" data-section>
+                    <div class="card-header bg-secondary text-white" data-bs-toggle="collapse" data-bs-target="#ce8">
+                        <span>
+                            <span class="badge-section bg-white text-secondary">8</span>
+                            Settings &amp; Configuration
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce8">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>Company Info:</strong> Name, business type, address, phone, email, tax ID, CR.</li>
+                                <li><strong>Cost Method:</strong> FIFO / LIFO / Average Cost.</li>
+                                <li><strong>Currencies:</strong> Multi-currency with exchange rates and default.</li>
+                                <li><strong>Cost Centers:</strong> Allocate expenses/revenue by department.</li>
+                                <li><strong>Tax:</strong> Enable VAT and set rate.</li>
+                                <li><strong>Email:</strong> SMTP configuration for sending.</li>
+                                <li><strong>Users:</strong> Roles (Admin, Manager, Cashier, Storekeeper).</li>
+                                <li><strong>Backup:</strong> Manual or daily automatic.</li>
+                                <li><strong>Audit Log:</strong> Full user action history.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* 9. Multi-Tenant *@
+                <div class="help-card card" id="section-9" data-section>
+                    <div class="card-header bg-primary text-white" data-bs-toggle="collapse" data-bs-target="#ce9">
+                        <span>
+                            <span class="badge-section bg-white text-primary">9</span>
+                            Multi-Tenant System
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce9">
+                        <div class="card-body">
+                            <ul>
+                                <li><strong>Host User:</strong> Manages all companies and users across the system.</li>
+                                <li><strong>Registration:</strong> New user = new company + admin with full permissions.</li>
+                                <li><strong>Data Isolation:</strong> Each company sees only its own data.</li>
+                                <li><strong>Independent Permissions:</strong> Each company manages its own users.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* FAQ *@
+                <div class="help-card card" id="section-faq" data-section>
+                    <div class="card-header bg-info text-dark bg-opacity-10" data-bs-toggle="collapse" data-bs-target="#cfaqe">
+                        <span>
+                            <span class="badge-section bg-white"><i class="bi bi-question-lg text-info"></i></span>
+                            FAQ
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="cfaqe">
+                        <div class="card-body">
+                            <div class="accordion" id="faqAccordionEn">
+                                @{
+                                    var faqs = new[] {
+                                        ("Which cost method should I use?",
+                                         "Use FIFO if you sell older products first. Use LIFO if you sell the newest products first. Use Average for homogeneous inventory."),
+                                        ("How is profit calculated?",
+                                         "Gross Profit = Total Sales - COGS. COGS depends on your chosen cost method (FIFO/LIFO/Average). Net Profit = Gross Profit - Operating Expenses."),
+                                        ("Can I reverse an invoice?",
+                                         "Yes, create a Sale Return or Purchase Return. The return reverses the original invoice's effect on stock and treasury."),
+                                        ("How do multi-currency transactions work?",
+                                         "Add currencies in Settings with exchange rates. When creating an invoice, select the currency and amounts are converted automatically."),
+                                        ("What are the different user roles?",
+                                         "Admin: full access. Manager: reports, purchases, sales. Cashier: sales only. Storekeeper: inventory and products management."),
+                                        ("How do I reset my password?",
+                                         "Admin can reset passwords from the Users screen. Regular users can change their password from the user dropdown menu."),
+                                        ("What is the multi-tenant system?",
+                                         "The system supports multiple independent companies. Each company sees only its own data. The Host user can manage all companies."),
+                                    };
+                                }
+                                @for (var i = 0; i < faqs.Length; i++)
+                                {
+                                    var id = "faq-en-" + i;
+                                    <div class="accordion-item border-0 mb-1">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed bg-transparent shadow-none fw-semibold py-2"
+                                                    type="button" data-bs-toggle="collapse" data-bs-target="#@id">
+                                                @faqs[i].Item1
+                                            </button>
+                                        </h2>
+                                        <div id="@id" class="accordion-collapse collapse" data-bs-parent="#faqAccordionEn">
+                                            <div class="accordion-body pt-0 pb-2 px-3" style="font-size:0.9rem">@faqs[i].Item2</div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* Tips *@
+                <div class="help-card card" id="section-tips" data-section>
+                    <div class="card-header bg-warning text-dark" data-bs-toggle="collapse" data-bs-target="#ce10">
+                        <span>
+                            <span class="badge-section bg-white text-warning"><i class="bi bi-lightbulb-fill"></i></span>
+                            Quick Tips
+                        </span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="collapse show" id="ce10">
+                        <div class="card-body">
+                            <div class="tip-grid">
+                                <div class="tip-item"><i class="bi bi-search me-2"></i>Use <strong>Search</strong> on any screen to find records.</div>
+                                <div class="tip-item"><i class="bi bi-download me-2"></i><strong>Export</strong> any table to Excel or PDF.</div>
+                                <div class="tip-item"><i class="bi bi-moon-stars me-2"></i>Toggle <strong>Dark/Light</strong> mode from the sidebar.</div>
+                                <div class="tip-item"><i class="bi bi-calculator me-2"></i>Set <strong>Cost Method</strong> before entering purchases/sales.</div>
+                                <div class="tip-item"><i class="bi bi-cash-coin me-2"></i>Check <strong>Cash Flow Prediction</strong> regularly.</div>
+                                <div class="tip-item"><i class="bi bi-cloud-arrow-up me-2"></i>Enable <strong>Auto Backup</strong> to prevent data loss.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    // Filter sections by search
+    function filterHelp(val) {
+        var q = val.toLowerCase().trim();
+        document.querySelectorAll('[data-section]').forEach(function(el) {
+            var text = el.textContent.toLowerCase();
+            el.style.display = (!q || text.indexOf(q) > -1) ? '' : 'none';
+        });
+        document.querySelectorAll('#helpToc .list-group-item').forEach(function(a) {
+            var target = document.querySelector(a.getAttribute('href'));
+            a.style.display = (target && target.style.display !== 'none') ? '' : 'none';
+        });
+    }
+
+    // Highlight active TOC item on scroll
+    var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                document.querySelectorAll('#helpToc .list-group-item').forEach(function(a) {
+                    a.classList.remove('active');
+                    if (a.getAttribute('href') === '#' + entry.target.id) {
+                        a.classList.add('active');
+                    }
+                });
+            }
+        });
+    }, { rootMargin: '-80px 0px -60% 0px' });
+
+    document.querySelectorAll('[data-section]').forEach(function(el) {
+        observer.observe(el);
+    });
+</script>

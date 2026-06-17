@@ -1,0 +1,137 @@
+@using AccountingSystem.Controllers
+@{
+    var L = ViewBag.Lang;
+    var supplier = ViewBag.Supplier as AccountingSystem.Models.Supplier;
+    var ledger = ViewBag.Ledger as List<LedgerItemViewModel> ?? new List<LedgerItemViewModel>();
+}
+
+<div class="page-header d-flex justify-content-between align-items-center mb-4 no-print">
+    <h4>@L.T("SupplierPayables") - @L.T("DetailedStatement")</h4>
+    <div class="d-flex gap-2">
+        <a href="/Reports/SupplierPayables" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> @L.T("Cancel")</a>
+        <button onclick="window.print()" class="btn btn-primary btn-sm"><i class="bi bi-printer"></i> @L.T("Print")</button>
+    </div>
+</div>
+
+<!-- Print Invoice Header -->
+<div class="d-none d-print-block mb-4 text-center">
+    <h2>@L.T("SupplierPayables") - @L.T("DetailedStatement")</h2>
+    <h4>@supplier?.Name</h4>
+    <p class="text-muted">@L.T("Date"): @DateTime.Now.ToString("yyyy-MM-dd HH:mm")</p>
+    <hr />
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-light">
+                <span>@L.T("SupplierName")</span>
+            </div>
+            <div class="card-body">
+                <h5>@supplier?.Name</h5>
+                <p class="text-muted mb-0">@supplier?.Phone</p>
+                <p class="text-muted mb-0">@supplier?.Address</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8 no-print">
+        <div class="card">
+            <div class="card-header bg-light">
+                <span>@L.T("Filter")</span>
+            </div>
+            <div class="card-body">
+                <form method="get" action="/Reports/SupplierPayables" class="row g-3">
+                    <input type="hidden" name="supplierId" value="@supplier?.Id" />
+                    <div class="col-md-6">
+                        <label class="form-label">@L.T("StartDate")</label>
+                        <input type="date" name="startDate" class="form-control" value="@(ViewBag.StartDate != null ? ((DateTime)ViewBag.StartDate).ToString("yyyy-MM-dd") : "")" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">@L.T("EndDate")</label>
+                        <input type="date" name="endDate" class="form-control" value="@(ViewBag.EndDate != null ? ((DateTime)ViewBag.EndDate).ToString("yyyy-MM-dd") : "")" />
+                    </div>
+                    <div class="col-12 text-end">
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-filter"></i> @L.T("Filter")</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-light">
+        <span>@L.T("DetailedStatement")</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped table-bordered mb-0">
+                <thead>
+                    <tr class="table-dark">
+                        <th>#</th>
+                        <th>@L.T("Date")</th>
+                        <th>@L.T("Notes")</th>
+                        <th class="text-end">@L.T("SupplierPayables") (Cr)</th>
+                        <th class="text-end">@L.T("TotalPayments") (Dr)</th>
+                        <th class="text-end">@L.T("Returns")</th>
+                        <th class="text-end">@L.T("NetBalance")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ 
+                        int i = 1; 
+                        decimal totalDr = 0;
+                        decimal totalCr = 0;
+                        decimal totalRet = 0;
+                    }
+                    @if (ledger.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">@L.T("NoData")</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in ledger)
+                        {
+                            decimal purchaseVal = item.Type == "Invoice" ? item.Credit : 0;
+                            decimal paymentVal = item.Type == "Invoice" ? item.Debit : (item.Type == "Payment" ? item.Debit : 0);
+                            decimal returnVal = item.Type == "Return" ? item.Debit : 0;
+
+                            totalCr += purchaseVal;
+                            totalDr += paymentVal;
+                            totalRet += returnVal;
+
+                            <tr>
+                                <td>@(i++)</td>
+                                <td>@item.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@item.Description</td>
+                                <td class="text-end text-primary">@(purchaseVal > 0 ? string.Format("{0:N2}", purchaseVal) : "-")</td>
+                                <td class="text-end text-success">@(paymentVal > 0 ? string.Format("{0:N2}", paymentVal) : "-")</td>
+                                <td class="text-end text-danger">@(returnVal > 0 ? string.Format("{0:N2}", returnVal) : "-")</td>
+                                <td class="text-end font-weight-bold">@string.Format("{0:N2}", item.RunningBalance)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                @if (ledger.Count > 0)
+                {
+                    <tfoot>
+                        <tr class="table-info font-weight-bold">
+                            <td colspan="3">@L.T("Total")</td>
+                            <td class="text-end">@string.Format("{0:N2}", totalCr)</td>
+                            <td class="text-end">@string.Format("{0:N2}", totalDr)</td>
+                            <td class="text-end text-danger">@string.Format("{0:N2}", totalRet)</td>
+                            <td class="text-end font-weight-bold text-dark">@string.Format("{0:N2}", ledger.Last().RunningBalance)</td>
+                        </tr>
+                        <tr class="table-success text-center">
+                            <td colspan="7">
+                                <strong>@L.T("Remaining"): @string.Format("{0:N2}", ledger.Last().RunningBalance)</strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+    </div>
+</div>

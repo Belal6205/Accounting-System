@@ -1,0 +1,39 @@
+@model List<AccountingSystem.Models.Check>
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("Checks")</h4>
+    <a href="/Checks/Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> @L.T("Add")</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>@L.T("Type")</th><th>@L.T("CheckNumber")</th><th>@L.T("BankName")</th><th>@L.T("Amount")</th><th>@L.T("DueDate")</th><th>@L.T("Status")</th><th>@L.T("Actions")</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td><span class="badge @(c.Type=="Incoming"?"bg-success":"bg-warning")">@L.T(c.Type)</span></td>
+                        <td>@c.CheckNumber</td>
+                        <td>@c.BankName</td>
+                        <td>@c.Amount.ToString("N2")</td>
+                        <td class="@(c.DueDate < DateTime.UtcNow && c.Status=="Pending"?"text-danger":"")">@c.DueDate.ToString("yyyy-MM-dd")</td>
+                        <td><span class="badge @(c.Status=="Pending"?"bg-warning":c.Status=="Cleared"?"bg-success":c.Status=="Bounced"?"bg-danger":"bg-secondary")">@L.T(c.Status)</span></td>
+                        <td>
+                            @if (c.Status == "Pending")
+                            {
+                                <form method="post" action="/Checks/UpdateStatus/@c.Id" style="display:inline">
+                                    <input type="hidden" name="status" value="Cleared" />
+                                    <button type="submit" class="btn btn-sm btn-success" title="@L.T("Cleared")"><i class="bi bi-check-lg"></i></button>
+                                </form>
+                                <form method="post" action="/Checks/UpdateStatus/@c.Id" style="display:inline">
+                                    <input type="hidden" name="status" value="Bounced" />
+                                    <button type="submit" class="btn btn-sm btn-danger" title="@L.T("Bounced")"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

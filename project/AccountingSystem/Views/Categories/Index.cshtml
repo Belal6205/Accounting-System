@@ -1,0 +1,79 @@
+@model List<AccountingSystem.Models.Category>
+@{
+    var L = ViewBag.Lang;
+}
+<div class="page-header">
+    <h4>@L.T("Categories")</h4>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> @L.T("Add")</button>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped mb-0">
+                <thead><tr><th>@L.T("Name") (EN)</th><th>@L.T("Name") (AR)</th><th>@L.T("Actions")</th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td>@c.Name</td>
+                            <td>@c.NameAr</td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-outline-primary" onclick="editCat(@c.Id,'@c.Name','@c.NameAr')"><i class="bi bi-pencil"></i></button>
+                                <form method="post" action="/Categories/Delete/@c.Id" style="display:inline" onsubmit="return confirm('@L.T("AreYouSure")')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="/Categories/Create">
+                <div class="modal-header"><h5 class="modal-title">@L.T("AddCategory")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">@L.T("Name") (EN)</label><input name="Name" class="form-control" required /></div>
+                    <div class="mb-3"><label class="form-label">@L.T("Name") (AR)</label><input name="NameAr" class="form-control" /></div>
+                    <div class="mb-3"><label class="form-label">@L.T("Notes")</label><textarea name="Description" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@L.T("Save")</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="/Categories/Edit">
+                <div class="modal-header"><h5 class="modal-title">@L.T("Edit")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="editId" />
+                    <div class="mb-3"><label class="form-label">@L.T("Name") (EN)</label><input name="Name" id="editName" class="form-control" required /></div>
+                    <div class="mb-3"><label class="form-label">@L.T("Name") (AR)</label><input name="NameAr" id="editNameAr" class="form-control" /></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@L.T("Save")</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editCat(id, name, nameAr) {
+    document.getElementById('editId').value = id;
+    document.getElementById('editName').value = name;
+    document.getElementById('editNameAr').value = nameAr;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>

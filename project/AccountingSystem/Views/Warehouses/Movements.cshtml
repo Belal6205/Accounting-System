@@ -1,0 +1,27 @@
+@model List<AccountingSystem.Models.StockMovement>
+@{ var L = ViewBag.Lang; }
+<div class="page-header">
+    <h4>@L.T("Movements")</h4>
+    <a href="/Warehouses" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> @L.T("Back")</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>@L.T("Date")</th><th>@L.T("Product")</th><th>@L.T("Type")</th><th>@L.T("Quantity")</th><th>@L.T("From")</th><th>@L.T("To")</th><th>@L.T("User")</th></tr></thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td>@m.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@(L.IsArabic() ? m.Product?.NameAr : m.Product?.Name)</td>
+                        <td><span class="badge bg-info">@m.Type</span></td>
+                        <td>@m.Quantity</td>
+                        <td>@(m.FromWarehouse != null ? (L.IsArabic() ? m.FromWarehouse.NameAr : m.FromWarehouse.Name) : "-")</td>
+                        <td>@(m.ToWarehouse != null ? (L.IsArabic() ? m.ToWarehouse.NameAr : m.ToWarehouse.Name) : "-")</td>
+                        <td>@(m.User?.Name ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

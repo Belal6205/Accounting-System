@@ -1,0 +1,68 @@
+@model AccountingSystem.Models.Expense
+@{
+    var L = ViewBag.Lang;
+    var dir = Context.Request.Cookies["direction"] ?? "rtl";
+    var costCenters = ViewBag.CostCenters as List<AccountingSystem.Models.CostCenter>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-wallet2 text-primary"></i> @L.T("AddExpense")</h2>
+    <a href="/Expenses/Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-return-left"></i> @L.T("Back")</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" action="/Expenses/Create" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-danger">@L.T("Amount") *</label>
+                            <input type="number" step="0.01" name="Amount" class="form-control" required min="0.01" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-danger">@L.T("Date") *</label>
+                            <input type="datetime-local" name="Date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-danger">@L.T("ExpenseCategory") *</label>
+                            <select name="Category" class="form-select" required>
+                                <option value="Rent">@L.T("Rent")</option>
+                                <option value="Salary">@L.T("Salary")</option>
+                                <option value="Utilities">@L.T("Utilities")</option>
+                                <option value="Transport">@L.T("Transport")</option>
+                                <option value="Maintenance">@L.T("Maintenance")</option>
+                                <option value="General" selected>@L.T("General")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">@L.T("CostCenters")</label>
+                            <select name="CostCenterId" class="form-select">
+                                <option value="">-- @L.T("Select") --</option>
+                                @if (costCenters != null)
+                                {
+                                    foreach (var c in costCenters)
+                                    {
+                                        <option value="@c.Id">@c.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label text-danger">@L.T("Description") *</label>
+                            <input type="text" name="Description" class="form-control" required />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">@L.T("Attachment")</label>
+                            <input type="file" name="attachment" class="form-control" accept="image/*,.pdf" />
+                            <small class="text-muted">@L.T("UploadImage") / PDF</small>
+                        </div>
+                        <div class="col-md-12 mt-4 text-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> @L.T("Save")</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

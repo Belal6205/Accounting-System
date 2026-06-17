@@ -1,0 +1,10 @@
+services:
+  accounting:
+    build: project/AccountingSystem
+    ports:
+      - "5000:5000"
+    volumes:
+      - accounting_data:/app/AccountingSystem.db
+
+volumes:
+  accounting_data:

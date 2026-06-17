@@ -1,0 +1,94 @@
+@{
+    Layout = null;
+    var lang = Context.Request.Cookies["lang"] ?? "ar";
+    var dir = lang == "ar" ? "rtl" : "ltr";
+    var theme = Context.Request.Cookies["theme"] ?? "light";
+}
+<!DOCTYPE html>
+<html lang="@lang" dir="@dir" data-theme="@theme">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewBag.Lang?.Get("Login") ?? "Login")</title>
+    <link rel="icon" type="image/png" href="~/app-icon.png" />
+    <link rel="apple-touch-icon" href="~/app-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" />
+    @if (dir == "rtl") { <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet" /> }
+</head>
+<body class="login-page">
+    <div class="login-card">
+        <div class="login-header">
+            <img src="~/app-icon.png" alt="Logo" style="width:48px;height:48px;margin-bottom:10px;border-radius:10px" />
+            <h2>@(ViewBag.Lang?.Get("AppName") ?? "Accounting System")</h2>
+            <p>@(ViewBag.Lang?.Get("Welcome") ?? "Welcome")!</p>
+        </div>
+        <div class="login-body">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Error</div>
+            }
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">@(ViewBag.Lang?.Get("Email") ?? "Email")</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input type="email" name="email" class="form-control" placeholder="admin@company.com" required />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">@(ViewBag.Lang?.Get("Password") ?? "Password")</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="password" class="form-control" placeholder="****" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-lg mb-3">@(ViewBag.Lang?.Get("Login") ?? "Login")</button>
+                <div class="text-center">
+                    <div class="btn-group btn-group-sm">
+                        <a href="/Home/SetLanguage?lang=ar" class="btn btn-outline-secondary @(lang=="ar"?"active":"")">العربية</a>
+                        <a href="/Home/SetLanguage?lang=en" class="btn btn-outline-secondary @(lang=="en"?"active":"")">English</a>
+                    </div>
+                    <a href="/Home/SetTheme?theme=@(theme=="light"?"dark":"light")" class="btn btn-sm btn-outline-secondary ms-2">
+                        <i class="bi @(theme=="light"?"bi-moon-stars":"bi-sun")"></i>
+                    </a>
+                </div>
+                </form>
+                <hr class="my-4" />
+                <h4 class="text-center mb-3">@(ViewBag.Lang?.Get("CreateAccount") ?? "Create Account")</h4>
+                <form method="post" action="/Auth/Register">
+                    <div class="mb-3">
+                        <label class="form-label">@(ViewBag.Lang?.Get("Email") ?? "Email")</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" name="email" class="form-control" placeholder="user@example.com" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@(ViewBag.Lang?.Get("Password") ?? "Password")</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" name="password" class="form-control" placeholder="****" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@(ViewBag.Lang?.Get("ConfirmPassword") ?? "Confirm Password")</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" name="confirmPassword" class="form-control" placeholder="****" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 btn-lg mb-3">@(ViewBag.Lang?.Get("Register") ?? "Register")</button>
+                </form>
+                <div class="text-center mt-2">
+                    <a href="/Home/Help" class="btn btn-sm btn-outline-info">@(ViewBag.Lang?.Get("Help") ?? "Help")</a>
+                </div>
+
+        </div>
+    </div>
+</body>
+</html>
